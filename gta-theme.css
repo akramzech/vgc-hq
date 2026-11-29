@@ -166,3 +166,70 @@ body.locked .hq-head,body.locked .tabs{display:none}
 /* fighter cards: rail in each fighter's colour */
 .card.fcard{border-left:4px solid var(--line)}
 @media (max-width:380px){.src .legs{grid-template-columns:1fr}.chap .ct{font-size:21px}}
+
+/* ===== v2 (30 Nov): readable section titles + restrained glass layer ===== */
+/* Anton stays only for the big app title and login title; section/card titles use the body sans */
+.chap .ct{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:800;font-size:17px;line-height:1.25;letter-spacing:.08em}
+.lt{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:800;font-size:24px;letter-spacing:0}
+@media (max-width:380px){.chap .ct{font-size:16px}}
+/* backdrop: Akram's artwork, pre-shrunk (2 KB), blurred and darkened behind everything */
+:root{--glass:rgba(27,33,28,.62);--glass-strong:rgba(20,25,21,.78);--glass-line:rgba(244,242,233,.11);--glass-blur:blur(16px) saturate(130%)}
+html{background:#0b0e0c}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:-48px;z-index:-1;pointer-events:none;background:url('assets/bg-blur.jpg') 70% 30%/cover no-repeat;filter:blur(28px) saturate(1.15) brightness(.5)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(11,14,12,.35) 0%,rgba(11,14,12,.7) 45%,rgba(11,14,12,.88) 100%)}
+/* glass surfaces */
+.card,.tile,details.info,details.wsec{background:var(--glass);border-color:var(--glass-line);border-radius:10px;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.28)}
+.hero{border-top:3px solid var(--g1);background:var(--glass-strong)}
+.card.src,.card.plain{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.flow.hq{background:rgba(14,18,15,.7);border:1px dashed rgba(244,242,233,.22)}
+.flow.fx{border-top:3px solid #7FC8B8}
+.card.fcard{border-left:4px solid var(--line)}
+.tabs{background:rgba(10,13,11,.55);border-color:var(--glass-line);border-radius:8px;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+.tabs button{border-radius:6px}
+.datepick,.nb,.fchip,.jumps button,.jump{background:rgba(27,33,28,.55);border-color:var(--glass-line);border-radius:8px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.fchip.on{background:var(--g1);color:#101311;border-color:var(--g1)}
+.src .leg{background:rgba(20,25,21,.55);border-radius:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fres,.mini div,.callout{background:rgba(8,11,9,.5);border-radius:8px}
+.banner{border-radius:8px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hq-head{border-bottom-color:var(--glass-line)}
+.hq-av{border-radius:8px}
+button.refresh,button.unlock{border-radius:8px}
+.rows{border-top-color:var(--glass-line)}
+.rows button.row{border-bottom-color:var(--glass-line)}
+.rows button.row:hover,.rows button.row:active{background:rgba(255,255,255,.04)}
+.login .lockcard{background:rgba(20,25,21,.72);border-radius:10px}
+.login-media{border-bottom-color:var(--g1)}
+@media (min-width:960px){.login{border-radius:12px;border-color:var(--glass-line)}}
+/* fall back to solid panels where blur isn't available or the viewer asks for less transparency */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .card,.tile,details.info,details.wsec,.tabs,.datepick,.nb,.fchip,.jumps button,.jump,.src .leg{background:#1b201c}
+  .hero{background:#1b201c}.flow.hq{background:#131713}
+}
+@media (prefers-reduced-transparency:reduce){
+  body::before{display:none}
+  .card,.tile,details.info,details.wsec,.tabs,.datepick,.nb,.fchip,.jumps button,.jump,.src .leg{background:#1b201c;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* ===== v3 (30 Nov): compact identity header + GTA cover banner above the tabs ===== */
+.hq-head{border-bottom:0;padding-bottom:0;margin-bottom:16px}
+.hq-name{font:800 22px/1.1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;color:var(--ink)}
+.hq-name span{color:var(--g1)}
+.hq-head .brand{color:var(--mute);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.hq-head .upd{font-size:12px}
+.hq-cover{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--glass-line);margin:0 0 14px;min-height:300px;display:flex;align-items:center;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.hq-cover .cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:80% 28%}
+.hq-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,19,17,.92) 0%,rgba(16,19,17,.7) 42%,rgba(16,19,17,.1) 75%,rgba(16,19,17,0) 100%)}
+.cover-txt{position:relative;z-index:1;padding:24px 20px;max-width:62%}
+.cover-txt .kick{color:var(--g1);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.cover-txt h1{margin:8px 0 10px;font-family:var(--display);font-weight:400;font-size:clamp(36px,10vw,58px);line-height:.98;letter-spacing:.01em;text-transform:uppercase;color:var(--ink);text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.cover-txt h1 span{color:var(--g1)}
+.cover-txt p{margin:0;font-size:15px;line-height:1.45;color:#e7e4d8;max-width:22ch}
+body.locked .hq-cover{display:none}
+@media (min-width:960px){
+  .hq-cover{min-height:300px}
+  .hq-cover .cover-art{object-position:70% 6%}
+  .cover-txt{padding:36px 40px;max-width:48%}
+  .cover-txt h1{font-size:60px}
+}
+@media (max-width:380px){.cover-txt{max-width:66%;padding:20px 16px}.cover-txt h1{font-size:34px}.hq-cover{min-height:270px}}
