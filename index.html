@@ -244,7 +244,7 @@ const DAYS   = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const DAYS_S = ['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
 const METRICS = ['order_hq','sales_hq','ads_hq','komisen','profit_hq_personal','order_fighter','sales_fighter','profit_fighter_60','total_profit_hq','roas_hq_ads','sales_gabungan'];
 // Sasaran profit bulanan (RM) ikut bulan. Bulan tanpa entri tak papar bar sasaran.
-const TARGETS = {'2026-11': 100000};
+const TARGETS = {};
 const CACHE_KEY = 'vgc-hq-cache-v2';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxN3hgYCsBPrz95wKycEiteY8MZHLxXQ02OnHRkSmb9vBwlVoQbAZwAKbdIj22dawqwfQ/exec';
 const SAMPLE = window.__SAMPLE || null;     // pratonton lokal sahaja (fail ini tak pernah ada data)
@@ -284,7 +284,9 @@ function hasRecord(r){
   if (st.indexOf('belum diisi') === 0) return false;
   return METRICS.some(k => r[k] != null) || r.hq_lengkap === true || st !== '';
 }
-const isPartial = r => !(r.hq_lengkap === true && r.bil_fighter_lengkap === 2);
+// Bilangan fighter aktif dibaca daripada status_harian ("HQ lengkap • 3/4 fighter").
+const fighterTotal = r => { const m = /(\d+)\s*\/\s*(\d+)\s*fighter/.exec(String(r.status_harian || '')); return m ? +m[2] : null; };
+const isPartial = r => { const t = fighterTotal(r); return !(r.hq_lengkap === true && t != null && r.bil_fighter_lengkap === t); };
 
 /* ================= state ================= */
 const S = {data:null, rows:[], by:{}, latest:null, view:'harian', date:null, month:null, chartSel:null, err:null, loading:false, locked:false, lockMsg:''};
@@ -363,7 +365,7 @@ function viewHarian(){
      + kv('Sales fighter', RM(r.sales_fighter), neg(r.sales_fighter))
      + kv('Order fighter', INT(r.order_fighter))
      + kv('Profit fighter 60% (bahagian HQ)', RM(r.profit_fighter_60), neg(r.profit_fighter_60))
-     + kv('Fighter lengkap', r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap + ' / 2')
+     + kv('Fighter lengkap', r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap + ' / ' + (fighterTotal(r) == null ? '—' : fighterTotal(r)))
      + '<p class="note">Jumlah Amsyar dan Aqmal.</p>'
      + '</section>';
 
