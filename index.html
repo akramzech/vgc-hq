@@ -51,8 +51,8 @@ button.refresh{
 button.refresh:active{background:linear-gradient(#1c1530,#1c1530) padding-box, var(--grad) border-box}
 button.refresh[disabled]{opacity:.55}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;margin-bottom:14px}
-.tabs button{appearance:none;border:1.5px solid transparent;background:transparent;color:var(--mute);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;min-height:44px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;margin-bottom:14px}
+.tabs button{appearance:none;border:1.5px solid transparent;background:transparent;color:var(--mute);font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;min-height:44px;cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--ink);background:linear-gradient(#1c1b2b,#1c1b2b) padding-box, var(--grad) border-box}
 
 .banner{border-radius:18px;padding:14px 16px;margin-bottom:12px;font-size:13.5px}
@@ -210,6 +210,10 @@ a.src{color:var(--g1);text-decoration:none;font-size:12px;font-weight:700}
 details.proof>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--g1);padding-top:10px;min-height:32px}
 details.proof>summary::-webkit-details-marker{display:none}
 .rowh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.fname{font-size:17px;font-weight:800}
+.mini.f span{letter-spacing:0;white-space:nowrap}
+.fbig{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
+.fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
 </head>
 <body>
@@ -226,6 +230,7 @@ details.proof>summary::-webkit-details-marker{display:none}
   <nav class="tabs" role="tablist" aria-label="Paparan">
     <button type="button" role="tab" data-act="tab" data-v="harian" id="tab-harian">Harian</button>
     <button type="button" role="tab" data-act="tab" data-v="bulanan" id="tab-bulanan">Bulanan</button>
+    <button type="button" role="tab" data-act="tab" data-v="fighter" id="tab-fighter">Fighter</button>
     <button type="button" role="tab" data-act="tab" data-v="angle" id="tab-angle">Angle</button>
   </nav>
   <main id="app"><div class="empty">Memuat data dari sheet…</div></main>
@@ -289,7 +294,7 @@ const fighterTotal = r => { const m = /(\d+)\s*\/\s*(\d+)\s*fighter/.exec(String
 const isPartial = r => { const t = fighterTotal(r); return !(r.hq_lengkap === true && t != null && r.bil_fighter_lengkap === t); };
 
 /* ================= state ================= */
-const S = {data:null, rows:[], by:{}, latest:null, view:'harian', date:null, month:null, chartSel:null, err:null, loading:false, locked:false, lockMsg:''};
+const S = {data:null, rows:[], fr:[], by:{}, latest:null, view:'harian', date:null, month:null, chartSel:null, err:null, loading:false, locked:false, lockMsg:''};
 const PIN_KEY = 'vgc-hq-pin-v1';
 const readPin   = () => { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } };
 const writePin  = p => { try { localStorage.setItem(PIN_KEY, p); } catch (e) {} };
@@ -301,6 +306,7 @@ function setData(d){
   S.data = d;
   S.rows = (d.rows || []).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.tarikh)).sort((a,b) => a.tarikh < b.tarikh ? -1 : a.tarikh > b.tarikh ? 1 : 0);
   S.by = {}; S.rows.forEach(r => S.by[r.tarikh] = r);
+  S.fr = (d.fighters || []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.tarikh) && x.fighter);
   const rec = S.rows.filter(hasRecord);
   S.latest = rec.length ? rec[rec.length-1].tarikh : (S.rows.length ? S.rows[0].tarikh : null);
   if (!S.date || !S.by[S.date]) S.date = S.latest;
@@ -316,7 +322,7 @@ const tile = (label, value, cls) => '<div class="tile"><div class="k">' + esc(la
 const INFO = '<details class="info"><summary>Maksud angka</summary><div class="body">'
  + '<p><b>Sales HQ</b> ialah sales BCL untuk HQ Ads/direct, affiliate, Threads dan LTO. <b>Order HQ</b> ialah jumlah order empat saluran itu. <b>Ads HQ</b> ialah belanja iklan HQ, dan <b>Komisen</b> ialah komisen affiliate HQ.</p>'
  + '<p><b>Profit HQ personal</b> ialah profit empat saluran HQ selepas ads HQ dan komisen affiliate. Caj gateway, refund dan kos lain belum ditolak.</p>'
- + '<p><b>Fighter</b> ialah jumlah Amsyar dan Aqmal. <b>Profit fighter 60%</b> ialah bahagian profit fighter yang sudah diperuntukkan kepada HQ.</p>'
+ + '<p><b>Fighter</b> ialah jumlah semua fighter dalam Tetapan. Untung setiap fighter = sales − ads, dibahagi <b>60% HQ</b> dan <b>40% fighter</b> (rugi pun dibahagi sama).</p>'
  + '<p><b>Total profit HQ</b> = profit HQ personal + bahagian HQ daripada fighter. <b>Sales gabungan</b> = sales HQ + sales fighter. Kedua-dua diambil terus daripada sheet.</p>'
  + '<p><b>ROAS HQ Ads</b> = sales HQ Ads/direct sahaja ÷ ads HQ. ROAS bulanan tidak dipaparkan sebab feed tiada lajur sales direct berasingan.</p>'
  + '<p><b>Setakat rekod tersedia</b> bermaksud sebahagian data belum lengkap, jadi jumlah mungkin masih berubah.</p>'
@@ -366,10 +372,62 @@ function viewHarian(){
      + kv('Order fighter', INT(r.order_fighter))
      + kv('Profit fighter 60% (bahagian HQ)', RM(r.profit_fighter_60), neg(r.profit_fighter_60))
      + kv('Fighter lengkap', r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap + ' / ' + (fighterTotal(r) == null ? '—' : fighterTotal(r)))
-     + '<p class="note">Jumlah Amsyar dan Aqmal.</p>'
+     + fighterDayList(r.tarikh)
      + '</section>';
 
   return h + INFO;
+}
+
+/* ---------- fighter (untung = sales − ads, 60% HQ / 40% fighter) ---------- */
+const fNames = () => { const n = []; S.fr.forEach(x => { if (n.indexOf(x.fighter) < 0) n.push(x.fighter); }); return n; };
+const fStatus = roas => roas == null ? '' : roas >= 2 ? '<span class="vd ok">Sihat</span>' : roas >= 1.5 ? '<span class="vd">Tipis</span>' : '<span class="vd bad">' + (roas >= 1 ? 'Bahaya' : 'Rugi') + '</span>';
+const fSub = x => 'HQ 60% ' + RM(x.hq) + ' · Fighter 40% ' + RM(x.share) + ' · Ads ' + RM(x.ads) + ' · ' + INT(x.order) + ' order';
+function fighterDayList(date){
+  const fd = S.fr.filter(x => x.tarikh === date);
+  if (!S.data || !S.data.fighters) return '<p class="note">Jumlah semua fighter.</p>';
+  if (!fd.length) return '<p class="note">Tiada fighter isi data hari ini.</p>';
+  return '<div style="margin-top:6px">' + fd.map(x => '<div class="li"><div class="rowh"><span>' + esc(x.fighter) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
+    + '</div><p class="note">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter.</p>';
+}
+function viewFighter(){
+  const ms = monthsAvail();
+  if (!S.month) return '<div class="empty">Tiada data untuk dipaparkan.</div>';
+  const mi = ms.indexOf(S.month);
+  const fr = S.fr.filter(x => x.tarikh.slice(0,7) === S.month);
+  let h = '<div class="datenav">'
+     + '<button class="nb" type="button" data-act="mprev" aria-label="Bulan sebelum"' + (mi > 0 ? '' : ' disabled') + '>‹</button>'
+     + '<label class="datepick"><span class="dl">' + esc(monthLabel(S.month)) + '</span>'
+     + '<select id="monthsel" aria-label="Pilih bulan">' + ms.map(m => '<option value="' + m + '"' + (m === S.month ? ' selected' : '') + '>' + esc(monthLabel(m)) + '</option>').join('') + '</select></label>'
+     + '<button class="nb" type="button" data-act="mnext" aria-label="Bulan seterusnya"' + (mi < ms.length-1 ? '' : ' disabled') + '>›</button>'
+     + '</div>';
+  if (!S.data.fighters) return h + '<div class="banner err"><b>Data fighter belum ada.</b>Tekan Reload. Kalau masih kosong, server belum dikemas kini.</div>';
+  const T = k => sum(fr, k);
+  const tu = T('untung');
+  h += '<section class="card hero">'
+     + '<div class="herohead"><div><div class="k">Untung fighter · ' + esc(monthLabel(S.month)) + '</div><span class="part">Sales − ads semua fighter</span></div>' + AVATAR_IMG + '</div>'
+     + '<div class="big num ' + (tu != null && tu <= -0.005 ? 'neg' : 'gt') + '">' + RM(tu) + '</div>'
+     + '<div class="pair">'
+     +   '<div><div class="k">Bahagian HQ 60%</div><b class="num' + neg(T('hq')) + '">' + RM(T('hq')) + '</b></div>'
+     +   '<div><div class="k">Income fighter 40%</div><b class="num' + neg(T('share')) + '">' + RM(T('share')) + '</b></div>'
+     + '</div></section>';
+  if (!fr.length) return h + '<div class="empty">Belum ada rekod fighter bulan ini.</div>';
+  fNames().forEach(n => {
+    const rows = fr.filter(x => x.fighter === n);
+    if (!rows.length) return;
+    const F = k => sum(rows, k);
+    const ads = F('ads'), sales = F('sales'), roas = ads ? (sales || 0) / ads : null, un = F('untung');
+    h += '<section class="card">'
+       + '<div class="rowh"><span class="fname">' + esc(n) + '</span>' + fStatus(roas) + '</div>'
+       + '<span class="fbig num' + neg(un) + '">' + RM(un) + '</span><div class="k">Untung (sales − ads)</div>'
+       + '<div class="mini f"><div><span>HQ 60%</span><b class="num' + neg(F('hq')) + '">' + RM0(F('hq')) + '</b></div>'
+       +   '<div><span>Fighter 40%</span><b class="num' + neg(F('share')) + '">' + RM0(F('share')) + '</b></div>'
+       +   '<div><span>ROAS</span><b class="num">' + ROAS(roas) + '</b></div></div>'
+       + kv('Sales', RM(sales)) + kv('Ads', RM(ads)) + kv('Order', INT(F('order'))) + kv('Hari isi', rows.length + ' hari')
+       + '<details class="proof"><summary>Lihat harian ›</summary>'
+       + rows.slice().sort((a,b) => a.tarikh < b.tarikh ? 1 : -1).map(x => '<div class="li"><div class="rowh"><span>' + esc(labelShort(x.tarikh)) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
+       + '</details></section>';
+  });
+  return h + '<p class="note" style="text-align:center">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter. Rugi pun dibahagi sama.</p>';
 }
 
 /* ---------- carta bulanan ---------- */
@@ -663,6 +721,7 @@ function render(){
   const app = document.getElementById('app');
   document.getElementById('tab-harian').setAttribute('aria-selected', S.view === 'harian');
   document.getElementById('tab-bulanan').setAttribute('aria-selected', S.view === 'bulanan');
+  document.getElementById('tab-fighter').setAttribute('aria-selected', S.view === 'fighter');
   document.getElementById('tab-angle').setAttribute('aria-selected', S.view === 'angle');
 
   const upd = document.getElementById('upd');
@@ -676,7 +735,7 @@ function render(){
 
   if (!S.data) { app.innerHTML = S.err ? '' : '<div class="empty">Memuat data dari sheet…</div>'; document.getElementById('foot').innerHTML = ''; return; }
   if (!S.rows.length) { app.innerHTML = '<div class="empty">Tab App Feed tiada baris dengan tarikh sebenar.</div>'; return; }
-  app.innerHTML = S.view === 'harian' ? viewHarian() : S.view === 'bulanan' ? viewBulanan() : viewAngle();
+  app.innerHTML = S.view === 'harian' ? viewHarian() : S.view === 'bulanan' ? viewBulanan() : S.view === 'fighter' ? viewFighter() : viewAngle();
   document.getElementById('foot').innerHTML = (S.data.sheetUrl ? '<a class="gt" href="' + esc(S.data.sheetUrl) + '" target="_top" rel="noopener">Buka sheet</a>' : '')
     + (LIVE ? '<button class="foot-link" type="button" data-act="lock">Kunci</button>' : '');
 }
@@ -690,7 +749,7 @@ function act(a, el){
   const i = S.date ? S.rows.findIndex(r => r.tarikh === S.date) : -1;
   const ms = monthsAvail(), mi = ms.indexOf(S.month);
   switch (a) {
-    case 'tab':    S.view = el.dataset.v; if (S.view === 'bulanan' && S.date) S.month = S.date.slice(0,7); render(); if (S.view === 'angle' && !WA.data && !WA.loading) loadWinning(); break;
+    case 'tab':    S.view = el.dataset.v; if ((S.view === 'bulanan' || S.view === 'fighter') && S.date) S.month = S.date.slice(0,7); render(); if (S.view === 'angle' && !WA.data && !WA.loading) loadWinning(); break;
     case 'wprev':  if (WA.data && !WA.loading) loadWinning(addDays(WA.data.meta.week.from, -7)); break;
     case 'wnext':  if (WA.data && !WA.loading) loadWinning(addDays(WA.data.meta.week.from, 7)); break;
     case 'waretry': loadWinning(WA.week); break;
