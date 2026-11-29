@@ -256,7 +256,7 @@ const SAMPLE = window.__SAMPLE || null;     // pratonton lokal sahaja (fail ini 
 const LIVE = !SAMPLE;
 
 /* ================= format ================= */
-const AVATAR_IMG = '<img class="avatar" alt="Akram" src="avatar-2.jpg">';
+const AVATAR_IMG = '<img class="avatar" alt="Akram" src="avatar-3.jpg">';
 const esc  = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt2 = n => Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const RM   = n => n == null ? '—' : ((n < 0 && Math.abs(n) >= 0.005) ? '-' : '') + 'RM' + fmt2(n);
