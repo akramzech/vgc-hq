@@ -212,6 +212,31 @@ details.proof>summary::-webkit-details-marker{display:none}
 .rowh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 .fname{font-size:17px;font-weight:800}
 .mini.f span{letter-spacing:0;white-space:nowrap}
+.fchips{display:flex;gap:8px;margin-bottom:12px}
+.fchip{appearance:none;cursor:pointer;min-height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:13px}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fav{display:inline-grid;place-items:center;flex:none;border-radius:50%;border:2px solid var(--g2);background:#1c1b2b;font-weight:800;color:var(--ink)}
+.champ{display:flex;align-items:center;gap:12px;margin:14px 0 16px}
+.cmeta{flex:1;min-width:0}
+.crank{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--g3)}
+.cname{font-size:20px;font-weight:800;line-height:1.2}
+.csub{font-size:12px;color:var(--mute)}
+.camt{font-size:24px;font-weight:800;color:#C9A6FF;white-space:nowrap}
+.camt.neg{color:var(--neg)}
+.lb{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.rk2{display:inline-block;width:22px;color:var(--mute)}
+.lbar{height:6px;border-radius:99px;background:var(--track);margin-top:7px;overflow:hidden}
+.lbar i{display:block;height:100%;border-radius:99px;background:var(--g2)}
+.lbar i.neg{background:var(--neg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.badge.p{color:#C9A6FF}.badge.g{color:#7FE0A8}
+.lbfoot{font-size:12.5px;color:var(--mute);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lbfoot b{color:var(--ink);white-space:nowrap}.lbfoot b.neg{color:var(--neg)}
+.fhead{display:flex;align-items:center;gap:10px}
+.fbig.inc{color:#C9A6FF}
+.fline{font-size:13px;color:var(--mute);margin:2px 0 4px}
+.fmeta{font-size:12px;color:var(--mute);margin-top:12px}
 .fbig{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 .fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
@@ -261,7 +286,7 @@ const esc  = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&am
 const fmt2 = n => Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const RM   = n => n == null ? '—' : ((n < 0 && Math.abs(n) >= 0.005) ? '-' : '') + 'RM' + fmt2(n);
 const INT  = n => n == null ? '—' : Math.round(n).toLocaleString('en-MY');
-const RM0  = n => n == null ? '—' : (n < 0 ? '-' : '') + 'RM' + Math.abs(Math.round(n)).toLocaleString('en-MY');
+const RM0  = n => n == null ? '—' : (Math.round(n) < 0 ? '-' : '') + 'RM' + Math.abs(Math.round(n)).toLocaleString('en-MY');
 const ROAS = n => n == null ? '—' : n.toFixed(2) + '×';
 const PCT  = n => n == null ? '—' : (n * 100).toFixed(1) + '%';
 const neg  = n => (n != null && n <= -0.005) ? ' neg' : '';
@@ -294,7 +319,7 @@ const fighterTotal = r => { const m = /(\d+)\s*\/\s*(\d+)\s*fighter/.exec(String
 const isPartial = r => { const t = fighterTotal(r); return !(r.hq_lengkap === true && t != null && r.bil_fighter_lengkap === t); };
 
 /* ================= state ================= */
-const S = {data:null, rows:[], fr:[], by:{}, latest:null, view:'harian', date:null, month:null, chartSel:null, err:null, loading:false, locked:false, lockMsg:''};
+const S = {data:null, rows:[], fr:[], fper:'bulan', by:{}, latest:null, view:'harian', date:null, month:null, chartSel:null, err:null, loading:false, locked:false, lockMsg:''};
 const PIN_KEY = 'vgc-hq-pin-v1';
 const readPin   = () => { try { return localStorage.getItem(PIN_KEY) || ''; } catch (e) { return ''; } };
 const writePin  = p => { try { localStorage.setItem(PIN_KEY, p); } catch (e) {} };
@@ -389,43 +414,103 @@ function fighterDayList(date){
   return '<div style="margin-top:6px">' + fd.map(x => '<div class="li"><div class="rowh"><span>' + esc(x.fighter) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
     + '</div><p class="note">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter.</p>';
 }
+const F_COLORS = ['#D048FF','#5AA0FF','#7FE0A8','#F0C674','#FF9E7A','#9B9CA4'];
+const initials = n => String(n).trim().slice(0,2).toUpperCase();
+const fColor = n => F_COLORS[Math.max(0, fNames().indexOf(n)) % F_COLORS.length];
+const fAv = (n, size) => '<span class="fav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.34) + 'px;border-color:' + fColor(n) + '">' + esc(initials(n)) + '</span>';
+const dayCount = (a, b) => Math.round((Date.UTC(+b.slice(0,4), +b.slice(5,7)-1, +b.slice(8,10)) - Date.UTC(+a.slice(0,4), +a.slice(5,7)-1, +a.slice(8,10))) / 86400000) + 1;
+const prevMonthKey = k => { const y = +k.slice(0,4), m = +k.slice(5,7); return m === 1 ? (y-1) + '-12' : y + '-' + String(m-1).padStart(2,'0'); };
+const shortRange = (a, b) => a === b ? labelShort(a) : rangeLabel(a, b);
+// Tempoh untuk tab Fighter: hari terakhir berdata, 7 hari terakhir, atau bulan dipilih (setakat hari terakhir berdata).
+function fPeriod(){
+  const lastF = S.fr.reduce((m, x) => x.tarikh > m ? x.tarikh : m, '');
+  if (S.fper === 'hari' || S.fper === '7') {
+    if (!lastF) return null;
+    const to = lastF, from = S.fper === 'hari' ? lastF : addDays(lastF, -6);
+    const n = dayCount(from, to);
+    return { from, to, pfrom: addDays(from, -n), pto: addDays(from, -1), text: S.fper === 'hari' ? 'pada ' + labelShort(to) : '7 hari ni', vsText: S.fper === 'hari' ? 'semalam' : '7 hari sebelum' };
+  }
+  const k = S.month, inM = S.fr.filter(x => x.tarikh.slice(0,7) === k);
+  const end = inM.reduce((m, x) => x.tarikh > m ? x.tarikh : m, '') || (k + '-01');
+  const d = +end.slice(8,10), pk = prevMonthKey(k);
+  const pLast = new Date(Date.UTC(+pk.slice(0,4), +pk.slice(5,7), 0)).getUTCDate();
+  return { from: k + '-01', to: end, pfrom: pk + '-01', pto: pk + '-' + String(Math.min(d, pLast)).padStart(2,'0'), text: 'bulan ni', vsText: '1–' + Math.min(d, pLast) + ' ' + MON[+pk.slice(5,7)-1] };
+}
+function fStats(rows){
+  const F = k => sum(rows, k) || 0;
+  const ads = F('ads'), sales = F('sales');
+  return { share: F('share'), hq: F('hq'), untung: F('untung'), ads, sales, order: F('order'), days: rows.length, roas: ads ? sales / ads : null };
+}
+// Peratus hanya bila dua-dua untung dan asas cukup besar; selain itu tunjuk nilai RM sebelum.
+const cmpTxt = (cur, prev, vs) => prev == null ? null : (cur > 0 && prev >= 20) ? ((cur >= prev ? '+' : '') + Math.round((cur - prev) / prev * 100) + '% berbanding ' + vs) : ('Sebelum (' + vs + '): ' + RM0(prev));
 function viewFighter(){
-  const ms = monthsAvail();
-  if (!S.month) return '<div class="empty">Tiada data untuk dipaparkan.</div>';
-  const mi = ms.indexOf(S.month);
-  const fr = S.fr.filter(x => x.tarikh.slice(0,7) === S.month);
-  let h = '<div class="datenav">'
-     + '<button class="nb" type="button" data-act="mprev" aria-label="Bulan sebelum"' + (mi > 0 ? '' : ' disabled') + '>‹</button>'
-     + '<label class="datepick"><span class="dl">' + esc(monthLabel(S.month)) + '</span>'
-     + '<select id="monthsel" aria-label="Pilih bulan">' + ms.map(m => '<option value="' + m + '"' + (m === S.month ? ' selected' : '') + '>' + esc(monthLabel(m)) + '</option>').join('') + '</select></label>'
-     + '<button class="nb" type="button" data-act="mnext" aria-label="Bulan seterusnya"' + (mi < ms.length-1 ? '' : ' disabled') + '>›</button>'
+  if (!S.data.fighters) return '<div class="banner err"><b>Data fighter belum ada.</b>Tekan Reload. Kalau masih kosong, server belum dikemas kini.</div>';
+  const ms = monthsAvail(), mi = ms.indexOf(S.month);
+  let h = '<div class="fchips">' + [['hari','Terkini'],['7','7 hari'],['bulan','Bulan']]
+    .map(([v, t]) => '<button type="button" class="fchip' + ((S.fper || 'bulan') === v ? ' on' : '') + '" data-act="fper" data-v="' + v + '">' + esc(t) + '</button>').join('') + '</div>';
+  if ((S.fper || 'bulan') === 'bulan') {
+    h += '<div class="datenav">'
+       + '<button class="nb" type="button" data-act="mprev" aria-label="Bulan sebelum"' + (mi > 0 ? '' : ' disabled') + '>‹</button>'
+       + '<label class="datepick"><span class="dl">' + esc(monthLabel(S.month)) + '</span>'
+       + '<select id="monthsel" aria-label="Pilih bulan">' + ms.map(m => '<option value="' + m + '"' + (m === S.month ? ' selected' : '') + '>' + esc(monthLabel(m)) + '</option>').join('') + '</select></label>'
+       + '<button class="nb" type="button" data-act="mnext" aria-label="Bulan seterusnya"' + (mi < ms.length-1 ? '' : ' disabled') + '>›</button>'
+       + '</div>';
+  }
+  const P = fPeriod();
+  if (!P) return h + '<div class="empty">Belum ada rekod fighter.</div>';
+  const inP = x => x.tarikh >= P.from && x.tarikh <= P.to, inPrev = x => x.tarikh >= P.pfrom && x.tarikh <= P.pto;
+  const list = fNames().map(n => {
+    const st = fStats(S.fr.filter(x => x.fighter === n && inP(x)));
+    const pv = fStats(S.fr.filter(x => x.fighter === n && inPrev(x)));
+    return Object.assign({ name: n, prev: pv.days ? pv.share : null }, st);
+  }).filter(x => x.days > 0).sort((a, b) => b.share - a.share);
+  if (!list.length) return h + '<div class="empty">Tiada fighter isi data ' + esc(P.text) + '.</div>';
+
+  // papan juara
+  const top = list[0], maxAbs = Math.max.apply(null, list.map(x => Math.abs(x.share)).concat([1]));
+  const ch = cmpTxt(top.share, top.prev, P.vsText);
+  h += '<section class="card hero"><div class="k">Papan juara · income fighter 40%</div>'
+     + '<div class="champ">' + fAv(top.name, 54)
+     + '<div class="cmeta"><div class="crank">' + (top.share >= 0 ? '#1 ' : 'Paling kurang rugi ') + esc(P.text.toUpperCase()) + '</div><div class="cname">' + esc(top.name) + '</div>'
+     + '<div class="csub">' + esc(ch || shortRange(P.from, P.to)) + '</div></div>'
+     + '<div class="camt num' + neg(top.share) + '">' + RM0(top.share) + '</div></div>';
+  list.slice(1).forEach((x, i) => {
+    const w = Math.max(2, Math.round(Math.abs(x.share) / maxAbs * 100));
+    h += '<div class="lb"><div class="rowh"><span><b class="rk2">' + (i + 2) + '</b>' + esc(x.name) + '</span><b class="num' + neg(x.share) + '">' + RM0(x.share) + '</b></div>'
+       + '<div class="lbar"><i class="' + (x.share < 0 ? 'neg' : '') + '" style="width:' + w + '%"></i></div></div>';
+  });
+  const bestRoas = list.filter(x => x.roas != null && x.roas > 0).sort((a, b) => b.roas - a.roas)[0];
+  const maxDays = Math.max.apply(null, list.map(x => x.days));
+  const rajin = list.filter(x => x.days === maxDays).map(x => x.name);
+  h += '<div class="badges">'
+     + (top.share > 0 ? '<span class="badge p">Paling untung · ' + esc(top.name) + '</span>' : '')
+     + (bestRoas ? '<span class="badge g">ROAS terbaik · ' + esc(bestRoas.name) + ' ' + ROAS(bestRoas.roas) + '</span>' : '')
+     + (S.fper !== 'hari' ? '<span class="badge">Paling rajin isi · ' + esc(rajin.join(', ')) + ' (' + maxDays + ' hari)</span>' : '')
      + '</div>';
-  if (!S.data.fighters) return h + '<div class="banner err"><b>Data fighter belum ada.</b>Tekan Reload. Kalau masih kosong, server belum dikemas kini.</div>';
-  const T = k => sum(fr, k);
-  const tu = T('untung');
-  h += '<section class="card hero">'
-     + '<div class="herohead"><div><div class="k">Untung fighter · ' + esc(monthLabel(S.month)) + '</div><span class="part">Sales − ads semua fighter</span></div>' + AVATAR_IMG + '</div>'
-     + '<div class="big num ' + (tu != null && tu <= -0.005 ? 'neg' : 'gt') + '">' + RM(tu) + '</div>'
-     + '<div class="pair">'
-     +   '<div><div class="k">Bahagian HQ 60%</div><b class="num' + neg(T('hq')) + '">' + RM(T('hq')) + '</b></div>'
-     +   '<div><div class="k">Income fighter 40%</div><b class="num' + neg(T('share')) + '">' + RM(T('share')) + '</b></div>'
-     + '</div></section>';
-  if (!fr.length) return h + '<div class="empty">Belum ada rekod fighter bulan ini.</div>';
-  fNames().forEach(n => {
-    const rows = fr.filter(x => x.fighter === n);
-    if (!rows.length) return;
-    const F = k => sum(rows, k);
-    const ads = F('ads'), sales = F('sales'), roas = ads ? (sales || 0) / ads : null, un = F('untung');
+  const T = k => list.reduce((a, x) => a + x[k], 0);
+  h += '<div class="lbfoot">Jumlah income fighter <b class="num' + neg(T('share')) + '">' + RM0(T('share')) + '</b> · bahagian HQ <b class="num' + neg(T('hq')) + '">' + RM0(T('hq')) + '</b></div>'
+     + '</section>';
+
+  // kad setiap fighter
+  list.forEach(x => {
+    const rows = S.fr.filter(r => r.fighter === x.name && inP(r)).sort((a, b) => a.tarikh < b.tarikh ? 1 : -1);
+    const avg = x.days ? x.share / x.days : 0;
+    const line = x.share >= 0
+      ? x.name + ' bawa balik ' + RM0(x.share) + ' ' + P.text + (x.days > 1 ? ', purata ' + RM0(avg) + ' sehari' : '') + '.'
+      : x.name + ' rugi ' + RM0(-x.share) + ' ' + P.text + (x.roas != null ? ', ROAS ' + ROAS(x.roas) + '.' : '.');
     h += '<section class="card">'
-       + '<div class="rowh"><span class="fname">' + esc(n) + '</span>' + fStatus(roas) + '</div>'
-       + '<span class="fbig num' + neg(un) + '">' + RM(un) + '</span><div class="k">Untung (sales − ads)</div>'
-       + '<div class="mini f"><div><span>HQ 60%</span><b class="num' + neg(F('hq')) + '">' + RM0(F('hq')) + '</b></div>'
-       +   '<div><span>Fighter 40%</span><b class="num' + neg(F('share')) + '">' + RM0(F('share')) + '</b></div>'
-       +   '<div><span>ROAS</span><b class="num">' + ROAS(roas) + '</b></div></div>'
-       + kv('Sales', RM(sales)) + kv('Ads', RM(ads)) + kv('Order', INT(F('order'))) + kv('Hari isi', rows.length + ' hari')
-       + '<details class="proof"><summary>Lihat harian ›</summary>'
-       + rows.slice().sort((a,b) => a.tarikh < b.tarikh ? 1 : -1).map(x => '<div class="li"><div class="rowh"><span>' + esc(labelShort(x.tarikh)) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
-       + '</details></section>';
+       + '<div class="rowh"><span class="fhead">' + fAv(x.name, 36) + '<span class="fname">' + esc(x.name) + '</span></span>' + fStatus(x.roas) + '</div>'
+       + '<div class="k" style="margin-top:14px">Income fighter 40%</div>'
+       + '<span class="fbig num ' + (x.share < 0 ? 'neg' : 'inc') + '">' + RM(x.share) + '</span>'
+       + '<div class="fline">' + esc(line) + '</div>'
+       + '<div class="mini f"><div><span>HQ 60%</span><b class="num' + neg(x.hq) + '">' + RM0(x.hq) + '</b></div>'
+       +   '<div><span>Untung</span><b class="num' + neg(x.untung) + '">' + RM0(x.untung) + '</b></div>'
+       +   '<div><span>ROAS</span><b class="num">' + ROAS(x.roas) + '</b></div></div>'
+       + '<div class="fmeta">Sales ' + RM0(x.sales) + ' · Ads ' + RM0(x.ads) + ' · ' + INT(x.order) + ' order · ' + x.days + ' hari isi</div>'
+       + (rows.length > 1 ? '<details class="proof"><summary>Lihat harian ›</summary>'
+       + rows.map(r => '<div class="li"><div class="rowh"><span>' + esc(labelShort(r.tarikh)) + '</span><b class="num' + neg(r.share) + '">' + RM(r.share) + '</b></div><div class="sub">' + esc('Untung ' + RM(r.untung) + ' · HQ 60% ' + RM(r.hq) + ' · Ads ' + RM(r.ads) + ' · ' + INT(r.order) + ' order') + '</div></div>').join('')
+       + '</details>' : '')
+       + '</section>';
   });
   return h + '<p class="note" style="text-align:center">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter. Rugi pun dibahagi sama.</p>';
 }
@@ -761,6 +846,7 @@ function act(a, el){
     case 'mnext':  if (mi < ms.length-1) { S.month = ms[mi+1]; S.chartSel = null; render(); } break;
     case 'open':   go(el.dataset.date, 'harian'); window.scrollTo(0,0); break;
     case 'bar':    if (S.by[el.dataset.date] && S.by[el.dataset.date].total_profit_hq != null) { S.chartSel = el.dataset.date; const c = document.getElementById('chartCard'); if (c) c.innerHTML = chartBlock(); } break;
+    case 'fper':   S.fper = el.dataset.v; render(); break;
     case 'retry':  refresh(); break;
     case 'lock':   PIN = ''; clearPin(); WA.data = null; WA.err = null; S.data = null; S.rows = []; S.by = {}; S.date = null; S.month = null; S.err = null; S.lockMsg = ''; S.locked = true; render(); break;
   }
