@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Income</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#070707">
+<meta name="theme-color" content="#101311">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Income">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png">
+<link rel="apple-touch-icon" href="assets/icons/akram-gta-180.png">
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/akram-gta-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/akram-gta-16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -263,23 +265,34 @@ details.proof>summary::-webkit-details-marker{display:none}
 .fbig{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 .fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
+<link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-1">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="ic-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h2m4 0h2"/></symbol>
+<symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 3v18h17M9 16v-4m5 4V8m5 8V5"/></symbol>
+<symbol id="ic-crew" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0112 0v3M16 4a3 3 0 010 6m2 4a5 5 0 013 4v3"/></symbol>
+<symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+<symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3m-4 5v2"/></symbol>
+</svg>
 <div class="wrap">
-  <header>
-    <div>
-      <div class="brand">VGC · HQ</div>
-      <h1>Income Product Digital</h1>
-      <div class="upd" id="upd">&nbsp;</div>
+  <header class="hq-head">
+    <div class="idn">
+      <img class="hq-av" src="assets/icons/akram-gta-192.png" width="56" height="56" alt="Akram Zuhair">
+      <div>
+        <div class="brand">VGC · HQ</div>
+        <h1>Income Product Digital</h1>
+        <div class="upd" id="upd">&nbsp;</div>
+      </div>
     </div>
     <button class="refresh" id="refresh" type="button">Reload</button>
   </header>
   <div id="banners"></div>
   <nav class="tabs" role="tablist" aria-label="Paparan">
-    <button type="button" role="tab" data-act="tab" data-v="harian" id="tab-harian">Harian</button>
-    <button type="button" role="tab" data-act="tab" data-v="bulanan" id="tab-bulanan">Bulanan</button>
-    <button type="button" role="tab" data-act="tab" data-v="fighter" id="tab-fighter">Fighter</button>
-    <button type="button" role="tab" data-act="tab" data-v="angle" id="tab-angle">Angle</button>
+    <button type="button" role="tab" data-act="tab" data-v="harian" id="tab-harian"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"/></svg><span class="tl">Harian</span><span class="ts" aria-hidden="true">Daily</span></button>
+    <button type="button" role="tab" data-act="tab" data-v="bulanan" id="tab-bulanan"><svg class="ic" aria-hidden="true"><use href="#ic-chart"/></svg><span class="tl">Bulanan</span><span class="ts" aria-hidden="true">Overview</span></button>
+    <button type="button" role="tab" data-act="tab" data-v="fighter" id="tab-fighter"><svg class="ic" aria-hidden="true"><use href="#ic-crew"/></svg><span class="tl">Fighter</span><span class="ts" aria-hidden="true">Crew</span></button>
+    <button type="button" role="tab" data-act="tab" data-v="angle" id="tab-angle"><svg class="ic" aria-hidden="true"><use href="#ic-target"/></svg><span class="tl">Angle</span><span class="ts" aria-hidden="true">Intel</span></button>
   </nav>
   <main id="app"><div class="empty">Memuat data dari sheet…</div></main>
   <footer id="foot"></footer>
@@ -304,7 +317,7 @@ const SAMPLE = window.__SAMPLE || null;     // pratonton lokal sahaja (fail ini 
 const LIVE = !SAMPLE;
 
 /* ================= format ================= */
-const AVATAR_IMG = '<img class="avatar" alt="Akram" src="avatar-3.jpg">';
+const AVATAR_IMG = '';   // potret kini di header (assets/icons/akram-gta-192.png)
 const esc  = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt2 = n => Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const RM   = n => n == null ? '—' : ((n < 0 && Math.abs(n) >= 0.005) ? '-' : '') + 'RM' + fmt2(n);
@@ -378,40 +391,42 @@ const INFO = '<details class="info"><summary>Maksud angka</summary><div class="b
 
 /* ---------- sumber sales & aliran duit ---------- */
 const SRC = [
-  ['sales_ads', 'order_ads', 'Iklan HQ', '#5AA0FF'],
-  ['sales_affiliate', 'order_affiliate', 'Affiliate', '#D048FF'],
-  ['sales_threads', 'order_threads', 'Threads', '#7FE0A8'],
-  ['sales_lto', 'order_lto', 'LTO', '#F0C674'],
-  ['sales_fighter', 'order_fighter', 'Fighter', '#FF9E7A'],
+  ['sales_ads', 'order_ads', 'Iklan HQ', '#F4CF50'],
+  ['sales_affiliate', 'order_affiliate', 'Affiliate', '#8FB8DE'],
+  ['sales_threads', 'order_threads', 'Threads', '#C9A0DC'],
+  ['sales_lto', 'order_lto', 'LTO', '#E0A458'],
+  ['sales_fighter', 'order_fighter', 'Fighter', '#7FC8B8'],
 ];
 const hasSrc = o => !!o && o.sales_ads !== undefined;
+// Tajuk bab bernombor untuk pecahkan corak bila scroll.
+const chap = (n, t, extra) => '<div class="chap"><span class="cn">' + n + '</span><span class="ct">' + esc(t) + '</span>' + (extra ? '<span class="cx">' + esc(extra) + '</span>' : '') + '</div>';
 // o: satu baris harian atau jumlah bulanan dengan medan yang sama.
 function sourceCard(o, label){
   if (!hasSrc(o)) return '';
   const items = SRC.map(([k, ko, n, c]) => ({ n, c, v: o[k] || 0, ord: o[ko] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const tot = items.reduce((a, x) => a + x.v, 0);
   if (!tot) return '';
-  return '<section class="card"><div class="k">Sales datang dari mana · ' + esc(label) + '</div>'
+  return '<section class="card src"><div class="k">Sales datang dari mana · ' + esc(label) + '</div>'
     + '<div class="ftitle" style="margin-top:6px"><b class="num">' + RM(tot) + '</b><span class="fsum">' + INT(items.reduce((a, x) => a + x.ord, 0)) + ' order</span></div>'
     + '<div class="stack">' + items.map(x => '<i style="width:' + (x.v / tot * 100).toFixed(2) + '%;background:' + x.c + '"></i>').join('') + '</div>'
-    + items.map(x => '<div class="leg"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM0(x.v) + '</span>'
-      + '<span class="ls">' + Math.round(x.v / tot * 100) + '% · ' + INT(x.ord) + ' order</span></div>').join('')
+    + '<div class="legs">' + items.map(x => '<div class="leg" style="border-top-color:' + x.c + '"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM0(x.v) + '</span>'
+      + '<span class="ls">' + Math.round(x.v / tot * 100) + '% · ' + INT(x.ord) + ' order</span></div>').join('') + '</div>'
     + '</section>';
 }
 // Bar: setiap RM yang masuk dipecah kepada kos (merah/oren) dan baki untung (hijau).
-function flowCard(title, ins, outs, resLabel, res, extra){
+function flowCard(title, ins, outs, resLabel, res, extra, cls){
   const tin = ins.reduce((a, x) => a + (x[1] || 0), 0), tout = outs.reduce((a, x) => a + (x[1] || 0), 0);
   const base = Math.max(tin, tout) || 1;
-  const outCols = ['#FF6B5E', '#FF9E7A', '#F0C674'];
+  const outCols = ['#FF897A', '#E0A458', '#C9A0DC'];
   let bar = outs.map((x, i) => (x[1] > 0 ? '<i style="width:' + (x[1] / base * 100).toFixed(2) + '%;background:' + outCols[i % 3] + '"></i>' : '')).join('');
-  if (tin > tout) bar += '<i style="width:' + ((tin - tout) / base * 100).toFixed(2) + '%;background:#7FE0A8"></i>';
+  if (tin > tout) bar += '<i style="width:' + ((tin - tout) / base * 100).toFixed(2) + '%;background:#A1D481"></i>';
   const per100 = tin <= 0 ? '' : tin >= tout
     ? 'Setiap RM100 masuk: ' + outs.map(x => 'RM' + Math.round((x[1] || 0) / tin * 100) + ' ' + x[3]).join(', ') + ', untung RM' + Math.round((tin - tout) / tin * 100) + '.'
     : 'Kos lebih besar daripada duit masuk: rugi ' + RM0(tout - tin) + '.';
-  return '<section class="card"><div class="k">' + esc(title) + '</div>'
+  return '<section class="card flow ' + (cls || '') + '"><div class="k">' + esc(title) + '</div>'
     + '<div class="stack">' + bar + '</div><div class="fsum">' + esc(per100) + '</div>'
-    + '<div class="grp in">Duit masuk</div>' + ins.map(x => '<div class="fl"><span>' + esc(x[0]) + '</span><b class="in num">+' + RM(x[1] || 0) + '</b></div>').join('')
-    + '<div class="grp out">Duit keluar</div>' + outs.map(x => '<div class="fl"><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><b class="out num">−' + RM(x[1] || 0) + '</b></div>').join('')
+    + '<div class="fgrp in"><div class="grp in">Duit masuk</div>' + ins.map(x => '<div class="fl"><span>' + esc(x[0]) + '</span><b class="in num">+' + RM(x[1] || 0) + '</b></div>').join('') + '</div>'
+    + '<div class="fgrp out"><div class="grp out">Duit keluar</div>' + outs.map(x => '<div class="fl"><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><b class="out num">−' + RM(x[1] || 0) + '</b></div>').join('') + '</div>'
     + '<div class="fres"><span>' + esc(resLabel) + '</span><b class="num' + neg(res) + '">' + RM(res) + '</b></div>'
     + (extra || '') + '</section>';
 }
@@ -424,7 +439,7 @@ function hqFlow(o){
   return flowCard('Aliran duit HQ', ins,
     [['Iklan Meta (ads HQ)', o.ads_hq, '', 'ads'], ['Komisen affiliate', o.komisen, 'Kena transfer kepada affiliate', 'komisen']],
     'Untung HQ', o.profit_hq_personal,
-    '<p class="note">' + INT(o.order_hq) + ' order HQ · ROAS iklan HQ ' + ROAS(roas) + '. Caj gateway, refund dan kos lain belum ditolak.</p>');
+    '<p class="note">' + INT(o.order_hq) + ' order HQ · ROAS iklan HQ ' + ROAS(roas) + '. Caj gateway, refund dan kos lain belum ditolak.</p>', 'hq');
 }
 function fighterFlow(o, extra){
   if (!o.sales_fighter && !o.ads_fighter) return '';
@@ -433,7 +448,7 @@ function fighterFlow(o, extra){
   const ins = [['Sales fighter', o.sales_fighter || 0]], outs = [['Iklan fighter', o.ads_fighter || 0, '', 'ads']];
   if (sh >= 0) outs.push(['Bahagian fighter 40%', sh, 'Bayar kepada fighter', 'fighter']);
   else ins.push(['Fighter tanggung 40% rugi', -sh]);
-  return flowCard('Aliran duit fighter', ins, outs, 'Bahagian HQ 60%', o.profit_fighter_60, extra);
+  return flowCard('Aliran duit fighter', ins, outs, 'Bahagian HQ 60%', o.profit_fighter_60, extra, 'fx');
 }
 
 /* ---------- paparan Harian ---------- */
@@ -457,7 +472,7 @@ function viewHarian(){
     h += '<button class="jump" type="button" data-act="latest">Ke rekod terbaru · ' + esc(labelShort(S.latest)) + '</button>';
   }
 
-  h += sourceCard(r, labelShort(r.tarikh));
+  h += chap('01', 'Ringkasan hari') + '<div class="g2 top">' + sourceCard(r, labelShort(r.tarikh));
 
   h += '<section class="card hero">'
      + '<div class="herohead"><div><div class="k">Total profit HQ</div>' + (partial ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
@@ -465,11 +480,11 @@ function viewHarian(){
      + '<div class="pair">'
      +   '<div><div class="k">Sales gabungan</div><b class="num">' + RM(r.sales_gabungan) + '</b></div>'
      +   '<div><div class="k">Status harian</div><b class="stat">' + esc(r.status_harian || '—') + '</b></div>'
-     + '</div></section>';
+     + '</div></section></div>';
 
-  h += hqFlow(r);
+  h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(r);
   const fx = fighterDayList(r.tarikh);
-  h += fighterFlow(r, fx) || ('<section class="card"><h3 class="sh">Fighter</h3>' + fx + '</section>');
+  h += (fighterFlow(r, fx) || ('<section class="card"><h3 class="sh">Fighter</h3>' + fx + '</section>')) + '</div>';
 
   return h + INFO;
 }
@@ -487,7 +502,7 @@ function fighterDayList(date){
     + missing.map(n => '<div class="li"><div class="rowh"><span>' + esc(n) + '</span><span class="vd mute">Belum isi</span></div><div class="sub">Tiada data fighter untuk hari ini.</div></div>').join('')
     + '</div><p class="note">' + fd.length + ' daripada ' + names.length + ' fighter dah isi. Untung = sales − ads, dibahagi 60% HQ dan 40% fighter.</p>';
 }
-const F_COLORS = ['#D048FF','#5AA0FF','#7FE0A8','#F0C674','#FF9E7A','#9B9CA4'];
+const F_COLORS = ['#F4CF50','#8FB8DE','#C9A0DC','#E0A458','#7FC8B8','#B1BAAA'];
 const initials = n => String(n).trim().slice(0,2).toUpperCase();
 const fColor = n => F_COLORS[Math.max(0, fNames().indexOf(n)) % F_COLORS.length];
 const fAv = (n, size) => '<span class="fav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.34) + 'px;border-color:' + fColor(n) + '">' + esc(initials(n)) + '</span>';
@@ -540,6 +555,7 @@ function viewFighter(){
   if (!list.length) return h + '<div class="empty">Tiada fighter isi data ' + esc(P.text) + '.</div>';
 
   // papan juara
+  h += chap('01', 'Papan juara');
   const top = list[0], maxAbs = Math.max.apply(null, list.map(x => Math.abs(x.share)).concat([1]));
   const ch = cmpTxt(top.share, top.prev, P.vsText);
   h += '<section class="card hero"><div class="k">Papan juara · income fighter 40%</div>'
@@ -565,13 +581,14 @@ function viewFighter(){
      + '</section>';
 
   // kad setiap fighter
+  h += chap('02', 'Setiap fighter', list.length + ' orang') + '<div class="g2 fcards">';
   list.forEach(x => {
     const rows = S.fr.filter(r => r.fighter === x.name && inP(r)).sort((a, b) => a.tarikh < b.tarikh ? 1 : -1);
     const avg = x.days ? x.share / x.days : 0;
     const line = x.share >= 0
       ? x.name + ' bawa balik ' + RM0(x.share) + ' ' + P.text + (x.days > 1 ? ', purata ' + RM0(avg) + ' sehari' : '') + '.'
       : x.name + ' rugi ' + RM0(-x.share) + ' ' + P.text + (x.roas != null ? ', ROAS ' + ROAS(x.roas) + '.' : '.');
-    h += '<section class="card">'
+    h += '<section class="card fcard" style="border-left-color:' + fColor(x.name) + '">'
        + '<div class="rowh"><span class="fhead">' + fAv(x.name, 36) + '<span class="fname">' + esc(x.name) + '</span></span>' + fStatus(x.roas) + '</div>'
        + '<div class="k" style="margin-top:14px">Income fighter 40%</div>'
        + '<span class="fbig num ' + (x.share < 0 ? 'neg' : 'inc') + '">' + RM(x.share) + '</span>'
@@ -585,6 +602,7 @@ function viewFighter(){
        + '</details>' : '')
        + '</section>';
   });
+  h += '</div>';
   return h + '<p class="note" style="text-align:center">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter. Rugi pun dibahagi sama.</p>';
 }
 
@@ -597,7 +615,7 @@ function chartSVG(rows, selDate){
   const y = v => padT + (max - v) / span * plotH;
   const bw = (W - padL - padR) / Math.max(n,1), zero = y(0);
   let o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Total profit HQ harian">'
-        + '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D048FF"/><stop offset=".5" stop-color="#7B3FFF"/><stop offset="1" stop-color="#5AA0FF"/></linearGradient></defs>'
+        + '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A1D481"/><stop offset="1" stop-color="#6F9A57"/></linearGradient></defs>'
         + '<line class="axis" x1="' + padL + '" x2="' + (W-padR) + '" y1="' + zero + '" y2="' + zero + '"/>';
   rows.forEach((r,i) => {
     const bx = padL + i*bw + bw*0.14, w = bw*0.72, v = r.total_profit_hq;
@@ -639,7 +657,8 @@ function targetBlock(month, total, recs, rows){
   const left = nDays - nFilled, done = total >= target;
   const need = (!done && left > 0) ? (target - total) / left : null;
   const proj = avg != null ? avg * nDays : null;
-  return '<div class="target">'
+  return (done ? '<div class="mission-passed" role="status"><strong>Mission passed</strong><p>Sasaran ' + esc(monthLabel(month)) + ' ' + RM0(target) + ' dicapai.</p></div>' : '')
+    + '<div class="target">'
     + '<div class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
     + '<div class="tmeta"><span>' + (done ? 'Sasaran ' + RM0(target) + ' dicapai' : pct.toFixed(1) + '% daripada ' + RM0(target)) + '</span><span>' + nFilled + ' / ' + nDays + ' hari diisi</span></div>'
     + '<div class="pace">'
@@ -674,7 +693,7 @@ function viewBulanan(){
   const M = {};
   ['sales_hq','ads_hq','komisen','profit_hq_personal','order_hq','sales_fighter','order_fighter','profit_fighter_60','ads_fighter','bahagian_fighter'].forEach(k => M[k] = T(k) || 0);
   if (recs.some(hasSrc)) SRC.forEach(x => { M[x[0]] = T(x[0]) || 0; M[x[1]] = T(x[1]) || 0; });
-  h += sourceCard(M, monthLabel(S.month));
+  h += chap('01', 'Ringkasan bulan') + '<div class="g2 top">' + sourceCard(M, monthLabel(S.month));
 
   h += '<section class="card hero">'
      + '<div class="herohead"><div><div class="k">Total profit HQ · ' + esc(monthLabel(S.month)) + '</div>' + (partialAny && recs.length ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
@@ -684,21 +703,23 @@ function viewBulanan(){
      +   '<div><div class="k">Hari HQ lengkap</div><b class="num">' + lengkap + ' hari</b></div>'
      + '</div>'
      + '<div class="meta">' + recs.length + ' daripada ' + rows.length + ' hari berekod</div>'
+     + '<div class="cbar"><div class="bar"><i style="width:' + (rows.length ? (lengkap / rows.length * 100).toFixed(1) : 0) + '%"></i></div>'
+     + '<div class="tmeta"><span>Kelengkapan rekod HQ</span><span class="num">' + lengkap + ' / ' + rows.length + ' hari</span></div></div>'
      + targetBlock(S.month, tp, recs, rows)
-     + '</section>';
+     + '</section></div>';
 
-  h += hqFlow(M);
-  h += fighterFlow(M, '');
+  h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(M) + fighterFlow(M, '') + '</div>';
 
-  h += '<section class="card" id="chartCard">' + chartBlock() + '</section>';
+  h += chap('03', 'Trend harian') + '<section class="card plain" id="chartCard">' + chartBlock() + '</section>';
 
-  h += '<div class="sec"><h2>Senarai hari</h2><span>' + recs.length + ' hari</span></div>';
+  h += chap('04', 'Senarai hari', recs.length + ' hari') + '<div class="rows">';
   if (!recs.length) h += '<div class="empty">Belum ada rekod bulan ini.</div>';
   recs.slice().reverse().forEach(r => {
     h += '<button class="row" type="button" data-act="open" data-date="' + r.tarikh + '">'
        + '<div><div class="d">' + esc(labelShort(r.tarikh)) + '</div><div class="s">' + esc(r.status_harian || '—') + '</div></div>'
        + '<div class="p num' + neg(r.total_profit_hq) + '">' + RM(r.total_profit_hq) + '<i>›</i></div></button>';
   });
+  h += '</div>';
   if (rows.length > recs.length) h += '<p class="note" style="text-align:center">' + (rows.length - recs.length) + ' hari lagi belum diisi.</p>';
   return h + INFO;
 }
@@ -863,11 +884,16 @@ function renderLock(){
   document.getElementById('banners').innerHTML = '';
   document.getElementById('upd').textContent = ' ';
   document.getElementById('foot').innerHTML = '';
-  document.getElementById('app').innerHTML = '<form id="pinform" class="card lockcard" autocomplete="off">'
-    + '<div class="k">Akses dilindungi</div><div class="lt">Masukkan PIN</div>'
+  document.getElementById('app').innerHTML = '<section class="login">'
+    + '<div class="login-media"><img class="login-art" src="assets/akram-loading-art.jpg" width="1536" height="1024" alt="Ilustrasi Akram Zuhair"></div>'
+    + '<div class="login-panel"><div class="brand">VGC · HQ</div><div class="login-title">Income Product Digital</div>'
+    + '<p class="login-sub">Dashboard income peribadi. Masukkan PIN untuk buka.</p>'
+    + '<form id="pinform" class="card lockcard" autocomplete="off">'
+    + '<div class="k"><svg class="ic" aria-hidden="true"><use href="#ic-lock"/></svg> Akses dilindungi</div><div class="lt">Masukkan PIN</div>'
     + '<input id="pinin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32" placeholder="PIN" aria-label="PIN">'
     + (S.lockMsg ? '<p class="lockerr">' + esc(S.lockMsg) + '</p>' : '')
-    + '<button class="unlock" type="submit"' + (S.loading ? ' disabled' : '') + '>' + (S.loading ? 'Memeriksa…' : 'Buka') + '</button></form>';
+    + '<button class="unlock" type="submit"' + (S.loading ? ' disabled' : '') + '>' + (S.loading ? 'Memeriksa…' : 'Buka') + '</button></form>'
+    + '</div></section>';
 }
 function render(){
   document.body.classList.toggle('locked', S.locked);

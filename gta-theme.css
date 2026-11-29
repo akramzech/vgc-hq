@@ -1,0 +1,168 @@
+/* Integrate AFTER the existing app styles. Place this file at the app root.
+   Visual starter only: preserve existing data, PIN, cache and rendering logic. */
+@font-face{font-family:Anton;src:url('assets/fonts/Anton-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+:root{--bg:#101311;--card:#1b201c;--line:#465044;--ink:#f4f2e9;--mute:#b1baaa;--track:#343e32;--g1:#f4cf50;--g2:#a1d481;--g3:#f4cf50;--neg:#ff897a;--grad:linear-gradient(90deg,#a1d481,#a1d481);--display:Anton,Impact,'Arial Narrow',sans-serif;color-scheme:dark}
+body{font-size:16px;line-height:1.5;background:var(--bg);padding:max(20px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}
+.wrap{max-width:760px;overflow-x:clip}
+header{align-items:center;border-bottom:1px solid var(--line);padding:0 0 20px;margin:4px 0 20px}
+.brand{color:var(--g1);font-size:12px;letter-spacing:.14em}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:.015em}
+.upd{font-size:12px;line-height:1.5;max-width:48ch}
+.gt{background:none;color:var(--g2);-webkit-text-fill-color:currentColor}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+button.refresh,button.unlock{border-radius:4px;border:1px solid var(--g1);background:var(--g1);color:#171b15;min-height:46px;font-weight:800}
+button.refresh{padding:12px}
+button.refresh:active,button.unlock:active{background:#dcc04f}
+.tabs{border-radius:4px;gap:2px;padding:4px;background:#0b0e0b;border:1px solid var(--line)}
+.tabs button{border-radius:2px;min-height:48px;font-size:12px;letter-spacing:.04em}
+.tabs button[aria-selected="true"]{color:#101311;background:var(--g1);border-color:var(--g1)}
+.tabs button:hover:not([aria-selected="true"]){background:#2b3329;color:var(--ink)}
+.card,.tile,details.info,details.wsec,button.row{border-radius:6px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+.card{padding:22px;margin-bottom:14px}
+.hero{border-top:3px solid var(--g1);background:var(--card)}
+.hero .big{font-size:clamp(32px,8vw,48px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.avatar{width:72px;height:72px;border:2px solid #d3d9c9;border-radius:4px;background:var(--card)}
+.k,.sh{color:var(--mute);font-size:12px;letter-spacing:.07em}
+.part{color:var(--mute);font-size:13px}.part:before{background:var(--g1)}
+.pair,.tmeta,.pace{gap:16px}.pair b{font-size:22px}.pair b.stat{font-size:14px}
+.datepick,.nb{border-radius:4px;min-height:56px}.datepick .dl{font-size:16px}.nb{background:#1b201c}
+.datepick:focus-within{outline:2px solid var(--g1);outline-offset:3px}
+.chip{border-radius:2px;background:#f4cf50;color:#101311;letter-spacing:.04em}
+.jump{border-radius:4px;min-height:44px}.banner{border-radius:4px;font-size:15px}
+.bar,.bar i,.lbar,.lbar i,.stack{border-radius:1px}
+.bar i,.lbar i{background:#a1d481}.lbar i.neg{background:var(--neg)}
+.stack{height:10px}.dot{border-radius:2px}.leg{font-size:16px}
+.leg .ls,.note,.fsum,.meta,.fmeta,.csub{font-size:13px;line-height:1.5}
+.fl{font-size:16px}.fl span small{font-size:12px}.ftitle b{font-size:26px}
+.fres,.mini div,.callout{border-radius:3px;background:#131713}
+.fres b,.fbig.inc,.camt,.badge.p{color:var(--g2)}
+.fav{border-radius:4px;background:#293227;color:var(--ink)}
+.crank{color:var(--g1)}.cname{font-size:20px}.camt{font-size:clamp(19px,5vw,28px)}
+.rk,.todo li:before{border-radius:3px;background:#f4cf50;color:#101311;border:0}
+.tag,.vd,.badge{border-radius:3px}.tag.v{background:#303a2b;border:1px solid #718465}
+.fchip,.jumps button{border-radius:3px;min-height:44px}.fchip.on{background:var(--g1);color:#101311;border-color:var(--g1)}
+.bar-rect{fill:#a1d481;opacity:.6}.bar-rect.sel{fill:#f4cf50;opacity:1}.bar-rect.neg{fill:var(--neg)}
+.bar-rect.neg.sel{stroke:#f4cf50;stroke-width:2}
+.ang h4,details.wsec .t{font-size:17px}.idea p,.why,.li,.line,.callout{font-size:15px;line-height:1.55}
+.mini b{font-size:16px}.mini span{font-size:11px}
+.link,a.src,details.proof>summary{color:var(--g1)}
+.lockcard{max-width:420px;margin:20px auto;background:#171d17;border-top:3px solid var(--g1)}
+.lt{font-family:var(--display);font-weight:400;font-size:36px;letter-spacing:.015em}
+.lockcard input{min-height:56px;background:#0e120e;border-radius:4px;border-color:#728167;font-size:20px}
+button.unlock{min-height:54px}
+.login-art{display:block;width:100%;height:250px;object-fit:cover;object-position:76% 36%;border-radius:4px}
+.mission-passed{padding:20px;border-top:3px solid #f4cf50;background:#20251d;color:var(--ink)}
+.mission-passed strong{display:block;font:400 36px/1.15 var(--display);color:#f4cf50;letter-spacing:.02em}
+.mission-passed p{font-size:16px;margin:8px 0 0}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f4cf50;outline-offset:3px}
+button,summary,a{transition:background-color .16s ease,color .16s ease}
+@media(max-width:380px){body{padding-left:12px;padding-right:12px}.card{padding:16px}.hero .big{font-size:32px}.tabs button{font-size:11px}.avatar{width:60px;height:60px}.champ{gap:8px}.camt{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== VGC HQ integration (30 Nov 2026) — layered over the starter above ===== */
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+/* compact identity header */
+.hq-head{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.hq-head .idn{display:flex;align-items:center;gap:14px;min-width:0}
+.hq-av{width:56px;height:56px;flex:none;border-radius:4px;border:2px solid #d3d9c9;object-fit:cover;background:var(--card)}
+.hq-head h1{margin:2px 0 0;font-size:clamp(24px,5.4vw,40px);text-transform:uppercase}
+.hq-head .upd{margin-top:4px}
+button.refresh{flex:none;letter-spacing:.06em}
+/* tabs: icon + original label + short secondary label */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 2px;min-height:60px;text-transform:none;letter-spacing:0}
+.tabs .tl{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.tabs .ts{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.tabs button[aria-selected="true"] .ts{opacity:.85}
+/* palette: positive = cash green, highlight = mission yellow */
+.grp.in,.fl b.in,.fres b,.delta.up,.badge.g{color:var(--g2)}
+.vd.ok,.tag.f{color:var(--g2);border-color:#4d6b3c}
+.badge.p,.fbig.inc,.camt{color:var(--g2)}
+.fres b.neg,.camt.neg,.fbig.neg{color:var(--neg)}
+.hero .big.neg{color:var(--neg);-webkit-text-fill-color:var(--neg)}
+.part:before{background:var(--g1)}
+.fav{border-radius:4px}
+.stack{height:12px;border-radius:2px}
+.lbar{height:6px}
+.cbar{margin-top:14px}
+.cbar .bar{height:6px;border-radius:1px}
+.cbar .bar i{background:var(--g1);border-radius:1px}
+.mission-passed{margin-top:16px;border-radius:4px}
+.sec h2{color:var(--mute)}
+.empty{font-size:16px}
+footer .gt{color:var(--g1)}
+.foot-link{color:var(--mute)}
+.li .sub,.fmeta,.fline{color:var(--mute)}
+.kv span,.fl span{color:var(--mute)}
+details.info summary,details.wsec>summary{min-height:52px}
+/* login: art strip above opaque form on phones, cinematic split on wide screens */
+body.locked .hq-head,body.locked .tabs{display:none}
+.login{margin:0 -16px}
+.login-media{position:relative;height:240px;overflow:hidden;border-bottom:3px solid var(--g1)}
+.login-media .login-art{height:100%;border-radius:0;object-position:74% 35%}
+.login-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,19,17,0) 55%,rgba(16,19,17,.85) 100%)}
+.login-panel{padding:20px 16px 8px}
+.login-panel .brand{color:var(--g1)}
+.login-title{font-family:var(--display);font-weight:400;font-size:clamp(34px,9vw,60px);line-height:1.02;letter-spacing:.015em;text-transform:uppercase;margin:6px 0 8px}
+.login-sub{color:var(--mute);margin:0 0 16px;font-size:16px}
+.login .lockcard{margin:0;max-width:none}
+.login .lockcard .k{display:flex;align-items:center;gap:8px}
+.lockerr{font-size:15px}
+/* desktop work area */
+@media (min-width:960px){
+  body{padding-left:32px;padding-right:32px}
+  .wrap{max-width:1040px}
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+  .g2.top>.hero{order:-1}
+  .g2>.card{margin-bottom:16px}
+  .tabs button{flex-direction:row;gap:8px;min-height:52px}
+  .tabs .ts{display:none}
+  .hq-av{width:64px;height:64px}
+  body.locked .wrap{max-width:1200px}
+  .login{position:relative;margin:0;min-height:min(720px,calc(100vh - 64px));border-radius:6px;overflow:hidden;border:1px solid var(--line);display:flex;align-items:center}
+  .login-media{position:absolute;inset:0;height:auto;border:0}
+  .login-media .login-art{object-position:70% 30%}
+  .login-media::after{background:linear-gradient(90deg,rgba(16,19,17,.97) 0%,rgba(16,19,17,.9) 34%,rgba(16,19,17,.35) 62%,rgba(16,19,17,0) 80%)}
+  .login-panel{position:relative;z-index:1;width:440px;padding:48px}
+  .login .lockcard{background:#171d17}
+}
+@media (max-width:380px){
+  .login{margin:0 -12px}
+  .login-media{height:200px}
+  .tabs .tl{font-size:12px}
+  .hq-av{width:48px;height:48px}
+}
+
+/* ===== Break pattern: each section reads differently when scrolling ===== */
+.chap{display:flex;align-items:center;gap:10px;margin:28px 2px 12px;color:var(--ink)}
+.chap:first-child,.datenav+.chap,.jump+.chap,.fchips+.chap{margin-top:6px}
+.chap .cn{flex:none;font:800 12px/1 Inter,system-ui,sans-serif;color:#101311;background:var(--g1);padding:5px 7px;border-radius:2px;letter-spacing:.04em}
+.chap .ct{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;letter-spacing:.03em;text-transform:uppercase}
+.chap .cx{margin-left:auto;font-size:13px;color:var(--mute);font-weight:600;order:3}
+.chap::after{content:"";flex:1;height:1px;background:var(--line);order:2;min-width:12px}
+/* 1. sales sources: open band, no box, tile legend */
+.card.src{background:transparent;border:0;padding:4px 2px 6px}
+.src .stack{height:18px;margin:14px 0 4px}
+.src .legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.src .leg{display:grid;grid-template-columns:10px 1fr;grid-template-rows:auto auto auto;gap:2px 8px;padding:10px 12px;border:1px solid var(--line);border-top:3px solid;border-radius:3px;background:#151a15;font-size:14px}
+.src .leg .lv{grid-column:1/3;text-align:left;font-size:20px}
+.src .leg .ls{grid-column:1/3;margin:0}
+.src .leg .dot{align-self:center}
+/* 2. profit hero keeps the yellow mission rule (starter) */
+/* 3. HQ money flow: receipt-like recessed panel with in/out rails */
+.flow.hq{background:#131713;border-style:dashed}
+.fgrp{margin-top:16px;padding-left:12px;border-left:3px solid}
+.fgrp.in{border-color:var(--g2)}.fgrp.out{border-color:var(--neg)}
+.fgrp .grp{margin-top:0}
+.fgrp .grp + .fl{border-top:0}
+/* 4. fighter flow: crew teal top rule */
+.flow.fx{border-top:3px solid #7FC8B8}
+/* 5. chart sits straight on the canvas */
+.card.plain{background:transparent;border:0;padding:4px 2px}
+/* 6. day list: table rows, not cards */
+.rows{border-top:1px solid var(--line)}
+.rows button.row{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0;min-height:60px;padding:12px 4px}
+.rows button.row:active,.rows button.row:hover{background:#171c17}
+/* fighter cards: rail in each fighter's colour */
+.card.fcard{border-left:4px solid var(--line)}
+@media (max-width:380px){.src .legs{grid-template-columns:1fr}.chap .ct{font-size:21px}}
