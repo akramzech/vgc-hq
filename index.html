@@ -146,6 +146,29 @@ button.unlock[disabled]{opacity:.6}
 footer{margin-top:22px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 footer a{text-decoration:none}
 
+/* ---------- sumber sales + aliran duit ---------- */
+.stack{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--track);margin:14px 0 6px}
+.stack i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:12px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.stack + .leg{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%}
+.leg .lv{text-align:right;font-weight:800;white-space:nowrap}
+.leg .ls{grid-column:2/4;font-size:12px;color:var(--mute);margin-top:-2px}
+.ftitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ftitle b{font-size:22px;font-weight:800}
+.fsum{font-size:12.5px;color:var(--mute);margin-top:2px}
+.grp{margin-top:16px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.grp.in{color:#7FE0A8}.grp.out{color:var(--neg)}
+.fl{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.grp + .fl{border-top:0}
+.fl span{color:var(--mute)}.fl span small{display:block;font-size:11.5px;opacity:.85}
+.fl b{font-weight:800;white-space:nowrap}
+.fl b.in{color:#7FE0A8}.fl b.out{color:var(--neg)}
+.fres{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:#0f1012;border:1px solid var(--line)}
+.fres span{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.fres b{font-size:22px;font-weight:800;color:#7FE0A8}
+.fres b.neg{color:var(--neg)}
+
 /* ---------- Winning Angle ---------- */
 .wk{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:4px}
 .wk b{font-size:20px;font-weight:800}
@@ -353,6 +376,66 @@ const INFO = '<details class="info"><summary>Maksud angka</summary><div class="b
  + '<p><b>Setakat rekod tersedia</b> bermaksud sebahagian data belum lengkap, jadi jumlah mungkin masih berubah.</p>'
  + '</div></details>';
 
+/* ---------- sumber sales & aliran duit ---------- */
+const SRC = [
+  ['sales_ads', 'order_ads', 'Iklan HQ', '#5AA0FF'],
+  ['sales_affiliate', 'order_affiliate', 'Affiliate', '#D048FF'],
+  ['sales_threads', 'order_threads', 'Threads', '#7FE0A8'],
+  ['sales_lto', 'order_lto', 'LTO', '#F0C674'],
+  ['sales_fighter', 'order_fighter', 'Fighter', '#FF9E7A'],
+];
+const hasSrc = o => !!o && o.sales_ads !== undefined;
+// o: satu baris harian atau jumlah bulanan dengan medan yang sama.
+function sourceCard(o, label){
+  if (!hasSrc(o)) return '';
+  const items = SRC.map(([k, ko, n, c]) => ({ n, c, v: o[k] || 0, ord: o[ko] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const tot = items.reduce((a, x) => a + x.v, 0);
+  if (!tot) return '';
+  return '<section class="card"><div class="k">Sales datang dari mana · ' + esc(label) + '</div>'
+    + '<div class="ftitle" style="margin-top:6px"><b class="num">' + RM(tot) + '</b><span class="fsum">' + INT(items.reduce((a, x) => a + x.ord, 0)) + ' order</span></div>'
+    + '<div class="stack">' + items.map(x => '<i style="width:' + (x.v / tot * 100).toFixed(2) + '%;background:' + x.c + '"></i>').join('') + '</div>'
+    + items.map(x => '<div class="leg"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM0(x.v) + '</span>'
+      + '<span class="ls">' + Math.round(x.v / tot * 100) + '% · ' + INT(x.ord) + ' order</span></div>').join('')
+    + '</section>';
+}
+// Bar: setiap RM yang masuk dipecah kepada kos (merah/oren) dan baki untung (hijau).
+function flowCard(title, ins, outs, resLabel, res, extra){
+  const tin = ins.reduce((a, x) => a + (x[1] || 0), 0), tout = outs.reduce((a, x) => a + (x[1] || 0), 0);
+  const base = Math.max(tin, tout) || 1;
+  const outCols = ['#FF6B5E', '#FF9E7A', '#F0C674'];
+  let bar = outs.map((x, i) => (x[1] > 0 ? '<i style="width:' + (x[1] / base * 100).toFixed(2) + '%;background:' + outCols[i % 3] + '"></i>' : '')).join('');
+  if (tin > tout) bar += '<i style="width:' + ((tin - tout) / base * 100).toFixed(2) + '%;background:#7FE0A8"></i>';
+  const per100 = tin <= 0 ? '' : tin >= tout
+    ? 'Setiap RM100 masuk: ' + outs.map(x => 'RM' + Math.round((x[1] || 0) / tin * 100) + ' ' + x[3]).join(', ') + ', untung RM' + Math.round((tin - tout) / tin * 100) + '.'
+    : 'Kos lebih besar daripada duit masuk: rugi ' + RM0(tout - tin) + '.';
+  return '<section class="card"><div class="k">' + esc(title) + '</div>'
+    + '<div class="stack">' + bar + '</div><div class="fsum">' + esc(per100) + '</div>'
+    + '<div class="grp in">Duit masuk</div>' + ins.map(x => '<div class="fl"><span>' + esc(x[0]) + '</span><b class="in num">+' + RM(x[1] || 0) + '</b></div>').join('')
+    + '<div class="grp out">Duit keluar</div>' + outs.map(x => '<div class="fl"><span>' + esc(x[0]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><b class="out num">−' + RM(x[1] || 0) + '</b></div>').join('')
+    + '<div class="fres"><span>' + esc(resLabel) + '</span><b class="num' + neg(res) + '">' + RM(res) + '</b></div>'
+    + (extra || '') + '</section>';
+}
+function hqFlow(o){
+  let ins = hasSrc(o)
+    ? [['Iklan HQ', o.sales_ads], ['Affiliate', o.sales_affiliate], ['Threads', o.sales_threads], ['LTO', o.sales_lto]].filter(x => x[1])
+    : [['Sales HQ', o.sales_hq]];
+  if (!ins.length) ins = [['Sales HQ', 0]];
+  const roas = o.ads_hq ? (hasSrc(o) ? (o.sales_ads || 0) / o.ads_hq : o.roas_hq_ads) : null;
+  return flowCard('Aliran duit HQ', ins,
+    [['Iklan Meta (ads HQ)', o.ads_hq, '', 'ads'], ['Komisen affiliate', o.komisen, 'Kena transfer kepada affiliate', 'komisen']],
+    'Untung HQ', o.profit_hq_personal,
+    '<p class="note">' + INT(o.order_hq) + ' order HQ · ROAS iklan HQ ' + ROAS(roas) + '. Caj gateway, refund dan kos lain belum ditolak.</p>');
+}
+function fighterFlow(o, extra){
+  if (!o.sales_fighter && !o.ads_fighter) return '';
+  if (o.ads_fighter === undefined) return '';
+  const sh = o.bahagian_fighter || 0;
+  const ins = [['Sales fighter', o.sales_fighter || 0]], outs = [['Iklan fighter', o.ads_fighter || 0, '', 'ads']];
+  if (sh >= 0) outs.push(['Bahagian fighter 40%', sh, 'Bayar kepada fighter', 'fighter']);
+  else ins.push(['Fighter tanggung 40% rugi', -sh]);
+  return flowCard('Aliran duit fighter', ins, outs, 'Bahagian HQ 60%', o.profit_fighter_60, extra);
+}
+
 /* ---------- paparan Harian ---------- */
 function viewHarian(){
   const r = S.by[S.date];
@@ -374,6 +457,8 @@ function viewHarian(){
     h += '<button class="jump" type="button" data-act="latest">Ke rekod terbaru · ' + esc(labelShort(S.latest)) + '</button>';
   }
 
+  h += sourceCard(r, labelShort(r.tarikh));
+
   h += '<section class="card hero">'
      + '<div class="herohead"><div><div class="k">Total profit HQ</div>' + (partial ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
      + '<div class="big num ' + (r.total_profit_hq != null && r.total_profit_hq <= -0.005 ? 'neg' : 'gt') + '">' + RM(r.total_profit_hq) + '</div>'
@@ -382,23 +467,9 @@ function viewHarian(){
      +   '<div><div class="k">Status harian</div><b class="stat">' + esc(r.status_harian || '—') + '</b></div>'
      + '</div></section>';
 
-  h += '<section class="card"><h3 class="sh">HQ</h3>'
-     + kv('Sales HQ', RM(r.sales_hq), neg(r.sales_hq))
-     + kv('Order HQ', INT(r.order_hq))
-     + kv('Ads HQ', RM(r.ads_hq))
-     + kv('Komisen affiliate', RM(r.komisen))
-     + kv('Profit HQ personal', RM(r.profit_hq_personal), neg(r.profit_hq_personal))
-     + kv('ROAS HQ Ads', ROAS(r.roas_hq_ads))
-     + '<p class="note">Profit selepas ads dan komisen. Caj gateway, refund dan kos lain belum ditolak.</p>'
-     + '</section>';
-
-  h += '<section class="card"><h3 class="sh">Fighter</h3>'
-     + kv('Sales fighter', RM(r.sales_fighter), neg(r.sales_fighter))
-     + kv('Order fighter', INT(r.order_fighter))
-     + kv('Profit fighter 60% (bahagian HQ)', RM(r.profit_fighter_60), neg(r.profit_fighter_60))
-     + kv('Fighter lengkap', r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap + ' / ' + (fighterTotal(r) == null ? '—' : fighterTotal(r)))
-     + fighterDayList(r.tarikh)
-     + '</section>';
+  h += hqFlow(r);
+  const fx = fighterDayList(r.tarikh) + '<p class="note">Fighter lengkap: ' + (r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap) + ' / ' + (fighterTotal(r) == null ? '—' : fighterTotal(r)) + '</p>';
+  h += fighterFlow(r, fx) || ('<section class="card"><h3 class="sh">Fighter</h3>' + fx + '</section>');
 
   return h + INFO;
 }
@@ -598,6 +669,11 @@ function viewBulanan(){
      + '<button class="nb" type="button" data-act="mnext" aria-label="Bulan seterusnya"' + (mi < ms.length-1 ? '' : ' disabled') + '>›</button>'
      + '</div>';
 
+  const M = {};
+  ['sales_hq','ads_hq','komisen','profit_hq_personal','order_hq','sales_fighter','order_fighter','profit_fighter_60','ads_fighter','bahagian_fighter'].forEach(k => M[k] = T(k) || 0);
+  if (recs.some(hasSrc)) SRC.forEach(x => { M[x[0]] = T(x[0]) || 0; M[x[1]] = T(x[1]) || 0; });
+  h += sourceCard(M, monthLabel(S.month));
+
   h += '<section class="card hero">'
      + '<div class="herohead"><div><div class="k">Total profit HQ · ' + esc(monthLabel(S.month)) + '</div>' + (partialAny && recs.length ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
      + '<div class="big num ' + (tp != null && tp <= -0.005 ? 'neg' : 'gt') + '">' + RM(tp) + '</div>'
@@ -609,17 +685,8 @@ function viewBulanan(){
      + targetBlock(S.month, tp, recs, rows)
      + '</section>';
 
-  h += '<section class="grid">'
-     + tile('Sales HQ', RM(T('sales_hq')), neg(T('sales_hq')))
-     + tile('Ads HQ', RM(T('ads_hq')))
-     + tile('Komisen', RM(T('komisen')))
-     + tile('Profit HQ personal', RM(T('profit_hq_personal')), neg(T('profit_hq_personal')))
-     + tile('Order HQ', INT(T('order_hq')))
-     + tile('Profit fighter 60%', RM(T('profit_fighter_60')), neg(T('profit_fighter_60')))
-     + tile('Sales fighter', RM(T('sales_fighter')), neg(T('sales_fighter')))
-     + tile('Order fighter', INT(T('order_fighter')))
-     + '<div class="tile wide"><div class="k">ROAS HQ Ads</div><b>ROAS bulanan tidak tersedia</b></div>'
-     + '</section>';
+  h += hqFlow(M);
+  h += fighterFlow(M, '');
 
   h += '<section class="card" id="chartCard">' + chartBlock() + '</section>';
 
