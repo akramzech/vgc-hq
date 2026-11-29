@@ -468,7 +468,7 @@ function viewHarian(){
      + '</div></section>';
 
   h += hqFlow(r);
-  const fx = fighterDayList(r.tarikh) + '<p class="note">Fighter lengkap: ' + (r.bil_fighter_lengkap == null ? '—' : r.bil_fighter_lengkap) + ' / ' + (fighterTotal(r) == null ? '—' : fighterTotal(r)) + '</p>';
+  const fx = fighterDayList(r.tarikh);
   h += fighterFlow(r, fx) || ('<section class="card"><h3 class="sh">Fighter</h3>' + fx + '</section>');
 
   return h + INFO;
@@ -479,11 +479,13 @@ const fNames = () => { const n = []; S.fr.forEach(x => { if (n.indexOf(x.fighter
 const fStatus = roas => roas == null ? '' : roas >= 2 ? '<span class="vd ok">Sihat</span>' : roas >= 1.5 ? '<span class="vd">Tipis</span>' : '<span class="vd bad">' + (roas >= 1 ? 'Bahaya' : 'Rugi') + '</span>';
 const fSub = x => 'HQ 60% ' + RM(x.hq) + ' · Fighter 40% ' + RM(x.share) + ' · Ads ' + RM(x.ads) + ' · ' + INT(x.order) + ' order';
 function fighterDayList(date){
-  const fd = S.fr.filter(x => x.tarikh === date);
   if (!S.data || !S.data.fighters) return '<p class="note">Jumlah semua fighter.</p>';
-  if (!fd.length) return '<p class="note">Tiada fighter isi data hari ini.</p>';
-  return '<div style="margin-top:6px">' + fd.map(x => '<div class="li"><div class="rowh"><span>' + esc(x.fighter) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
-    + '</div><p class="note">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter.</p>';
+  const fd = S.fr.filter(x => x.tarikh === date).sort((a, b) => (b.untung || 0) - (a.untung || 0));
+  const names = fNames(), done = fd.map(x => x.fighter), missing = names.filter(n => done.indexOf(n) < 0);
+  return '<div style="margin-top:6px">'
+    + fd.map(x => '<div class="li"><div class="rowh"><span>' + esc(x.fighter) + '</span><b class="num' + neg(x.untung) + '">' + RM(x.untung) + '</b></div><div class="sub">' + esc(fSub(x)) + '</div></div>').join('')
+    + missing.map(n => '<div class="li"><div class="rowh"><span>' + esc(n) + '</span><span class="vd mute">Belum isi</span></div><div class="sub">Tiada data fighter untuk hari ini.</div></div>').join('')
+    + '</div><p class="note">' + fd.length + ' daripada ' + names.length + ' fighter dah isi. Untung = sales − ads, dibahagi 60% HQ dan 40% fighter.</p>';
 }
 const F_COLORS = ['#D048FF','#5AA0FF','#7FE0A8','#F0C674','#FF9E7A','#9B9CA4'];
 const initials = n => String(n).trim().slice(0,2).toUpperCase();
