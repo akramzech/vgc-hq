@@ -265,7 +265,7 @@ details.proof>summary::-webkit-details-marker{display:none}
 .fbig{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 .fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
-<link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-4">
+<link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -459,6 +459,81 @@ function fighterFlow(o, extra){
   return flowCard('Aliran duit fighter', ins, outs, 'Bahagian HQ 60%', o.profit_fighter_60, extra, 'fx');
 }
 
+
+/* ---------- Bayaran FBS (bahagian 40% produk digital) ---------- */
+const BY = { open: null, busy: false, msg: '', err: false };
+const ymOf = d => String(d || '').slice(0, 7);
+const todayKL_ = () => todayKL();
+const BY_ST = { 'Lunas': 'ok', 'Tiada bayaran': 'mute', 'Belum bayar': 'bad', 'Sebahagian': '', 'Lebih bayar': '' };
+function bayarSection(ym){
+  const b = S.data && S.data.bayaran;
+  if (!b) return '';
+  if (b.error) return chap('03', 'Bayaran FBS') + '<div class="banner err"><b>Tak dapat baca bayaran.</b>' + esc(b.error) + '</div>';
+  const m = (b.bulan || []).filter(x => x.bulan === ym)[0];
+  let h = chap('03', 'Bayaran FBS', monthLabel(ym));
+  if (!m) return h + '<div class="empty">Belum ada bahagian FBS untuk bulan ini.</div>';
+  const T = k => m.baris.reduce((a, x) => a + (x[k] || 0), 0);
+  h += '<section class="card bayar"><div class="k">Bahagian 40% produk digital · perlu bayar sebulan, bulan rugi = RM0</div>'
+     + '<div class="bysum"><div><span class="k">Perlu</span><b class="num">' + RM0(T('perlu')) + '</b></div>'
+     + '<div><span class="k">Dah bayar</span><b class="num in">' + RM0(T('dahBayar')) + '</b></div>'
+     + '<div><span class="k">Baki</span><b class="num' + (T('baki') > 0.5 ? ' out' : '') + '">' + RM0(T('baki')) + '</b></div></div>';
+  m.baris.forEach(x => {
+    const open = BY.open === x.fighter;
+    const det = x.bahagian < 0 ? 'Rugi bulan ni (' + RM0(x.bahagian) + '), jadi tiada bayaran'
+      : 'Perlu ' + RM(x.perlu) + ' · dah bayar ' + RM(x.dahBayar) + (x.baki > 0.5 ? ' · baki ' + RM(x.baki) : '');
+    h += '<div class="byrow"><div class="byhead"><span class="fhead">' + fAv(x.fighter, 32) + '<b>' + esc(x.fighter) + '</b></span>'
+       + '<span class="vd ' + (BY_ST[x.status] || '') + '">' + esc(x.status) + '</span></div><div class="bydet">' + esc(det) + '</div>';
+    if (open) {
+      h += '<form class="byform" id="byform" data-f="' + esc(x.fighter) + '" data-m="' + ym + '">'
+         + '<label><span>Amaun (RM)</span><input id="by-amaun" type="number" inputmode="decimal" step="0.01" min="0.01" value="' + (x.baki > 0.5 ? x.baki.toFixed(2) : '') + '" required></label>'
+         + '<label><span>Tarikh bayar</span><input id="by-tarikh" type="date" value="' + todayKL_() + '" max="' + todayKL_() + '" required></label>'
+         + '<label><span>Cara</span><select id="by-cara"><option>Transfer</option><option>Tunai</option><option>Lain</option></select></label>'
+         + '<label class="wide"><span>Nota (pilihan)</span><input id="by-nota" type="text" maxlength="200" placeholder="cth: Maybank, rujukan"></label>'
+         + '<div class="bybtn"><button type="submit" class="refresh"' + (BY.busy ? ' disabled' : '') + '>' + (BY.busy ? 'Menyimpan…' : 'Simpan bayaran') + '</button>'
+         + '<button type="button" class="link" data-act="byclose">Batal</button></div></form>';
+    } else if (x.perlu > 0.5 || x.dahBayar > 0) {
+      h += '<button type="button" class="link bybuka" data-act="byopen" data-f="' + esc(x.fighter) + '">Rekod bayaran ›</button>';
+    }
+    h += '</div>';
+  });
+  if (BY.msg) h += '<div class="banner ' + (BY.err ? 'err' : 'dev') + '" style="margin-top:12px">' + esc(BY.msg) + '</div>';
+  const rk = (b.rekod || []).filter(r => r.bulan === ym);
+  h += '<div class="grp" style="color:var(--mute)">Rekod bayaran ' + esc(monthLabel(ym)) + '</div>';
+  h += rk.length ? rk.map(r => '<div class="fl"><span>' + esc(r.fighter) + '<small>' + esc(labelShort(r.tarikh) + ' · ' + r.cara + (r.nota ? ' · ' + r.nota : '')) + '</small></span>'
+       + '<span class="byamt"><b class="num in">' + RM(r.amaun) + '</b><button type="button" class="link" data-act="bydel" data-id="' + esc(r.id) + '" aria-label="Padam rekod">Padam</button></span></div>').join('')
+     : '<p class="note">Belum ada bayaran direkod untuk bulan ini.</p>';
+  h += '<p class="note">Setiap bayaran terus dicatat dalam sheet HQ (tab Bayaran Fighter) dan tab "Bayaran HQ" dalam sheet fighter tu sendiri.</p></section>';
+  return h;
+}
+async function postAction(body){
+  const res = await fetchT(API_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({pin: PIN}, body))});
+  let j; try { j = await res.json(); } catch (e) { throw new Error('Jawapan server tak sah (' + res.status + ').'); }
+  if (!j || j.ok !== true) throw new Error((j && j.error) || 'Ralat tak diketahui dari server.');
+  return j.data;
+}
+// Mod pratonton: kira semula ringkasan dalam memori (tiada rangkaian).
+function sampleBayar(body){
+  const b = S.data.bayaran;
+  if (body.action === 'bayar') b.rekod.unshift({ id: 'B' + Date.now(), tarikh: body.tarikh, fighter: body.fighter, bulan: body.bulan, amaun: +body.amaun, cara: body.cara, nota: body.nota });
+  else b.rekod = b.rekod.filter(r => r.id !== body.id);
+  b.bulan.forEach(m => m.baris.forEach(x => {
+    x.dahBayar = b.rekod.filter(r => r.fighter === x.fighter && r.bulan === m.bulan).reduce((a, r) => a + r.amaun, 0);
+    x.baki = Math.round((x.perlu - x.dahBayar) * 100) / 100;
+    x.status = x.perlu <= 0 ? (x.dahBayar > 0 ? 'Lebih bayar' : 'Tiada bayaran') : x.dahBayar <= 0 ? 'Belum bayar' : x.baki > 0.5 ? 'Sebahagian' : x.baki < -0.5 ? 'Lebih bayar' : 'Lunas';
+  }));
+  return { bayaran: b, sync: 'ok' };
+}
+async function bayarHantar(body, okMsg){
+  BY.busy = true; BY.msg = ''; render();
+  try {
+    const d = SAMPLE ? sampleBayar(body) : await postAction(body);
+    S.data.bayaran = d.bayaran; if (!SAMPLE) writeCache(S.data);
+    BY.open = null; BY.err = d.sync !== 'ok';
+    BY.msg = d.sync === 'ok' ? okMsg : okMsg + ' Tapi: ' + d.sync;
+  } catch (e) { BY.err = true; BY.msg = (e && e.message) || String(e); }
+  BY.busy = false; render();
+}
+
 /* ---------- paparan Harian ---------- */
 function viewHarian(){
   const r = S.by[S.date];
@@ -611,6 +686,7 @@ function viewFighter(){
        + '</section>';
   });
   h += '</div>';
+  h += bayarSection(S.fper === 'bulan' || !S.fper ? S.month : ymOf(P.to));
   return h + '<p class="note" style="text-align:center">Untung = sales − ads. Dibahagi 60% HQ, 40% fighter. Rugi pun dibahagi sama.</p>';
 }
 
@@ -951,12 +1027,26 @@ function act(a, el){
     case 'open':   go(el.dataset.date, 'harian'); window.scrollTo(0,0); break;
     case 'bar':    if (S.by[el.dataset.date] && S.by[el.dataset.date].total_profit_hq != null) { S.chartSel = el.dataset.date; const c = document.getElementById('chartCard'); if (c) c.innerHTML = chartBlock(); } break;
     case 'fper':   S.fper = el.dataset.v; render(); break;
+    case 'byopen': BY.open = el.dataset.f; BY.msg = ''; render(); break;
+    case 'byclose': BY.open = null; render(); break;
+    case 'bydel':  { const r = (S.data.bayaran.rekod || []).filter(x => x.id === el.dataset.id)[0];
+                     if (r && !BY.busy && confirm('Padam rekod bayaran ' + r.fighter + ' ' + RM(r.amaun) + '?')) bayarHantar({ action: 'padamBayar', id: r.id }, 'Rekod dipadam.'); break; }
     case 'retry':  refresh(); break;
     case 'lock':   PIN = ''; clearPin(); WA.data = null; WA.err = null; S.data = null; S.rows = []; S.by = {}; S.date = null; S.month = null; S.err = null; S.lockMsg = ''; S.locked = true; render(); break;
   }
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (t) act(t.dataset.act, t); });
 document.addEventListener('submit', e => {
+  if (e.target.id === 'byform') {
+    e.preventDefault();
+    if (BY.busy) return;
+    const f = e.target, amaun = Number(document.getElementById('by-amaun').value);
+    if (!(amaun > 0)) { BY.err = true; BY.msg = 'Masukkan amaun lebih daripada RM0.'; render(); return; }
+    bayarHantar({ action: 'bayar', fighter: f.dataset.f, bulan: f.dataset.m, amaun: amaun,
+      tarikh: document.getElementById('by-tarikh').value, cara: document.getElementById('by-cara').value, nota: document.getElementById('by-nota').value.trim() },
+      'Bayaran ' + f.dataset.f + ' ' + RM(amaun) + ' disimpan.');
+    return;
+  }
   if (e.target.id !== 'pinform') return;
   e.preventDefault();
   const v = (document.getElementById('pinin').value || '').trim();
