@@ -265,7 +265,7 @@ details.proof>summary::-webkit-details-marker{display:none}
 .fbig{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em;margin:8px 0 2px}
 .fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
-<link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-3">
+<link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -923,6 +923,7 @@ function render(){
 
   if (!S.data) { app.innerHTML = S.err ? '' : '<div class="empty">Memuat data dari sheet…</div>'; document.getElementById('foot').innerHTML = ''; return; }
   if (!S.rows.length) { app.innerHTML = '<div class="empty">Tab App Feed tiada baris dengan tarikh sebenar.</div>'; return; }
+  app.dataset.view = S.view;   // untuk susun atur iPad/desktop sahaja
   app.innerHTML = S.view === 'harian' ? viewHarian() : S.view === 'bulanan' ? viewBulanan() : S.view === 'fighter' ? viewFighter() : viewAngle();
   document.getElementById('foot').innerHTML = (S.data.sheetUrl ? '<a class="gt" href="' + esc(S.data.sheetUrl) + '" target="_top" rel="noopener">Buka sheet</a>' : '')
     + (LIVE ? '<button class="foot-link" type="button" data-act="lock">Kunci</button>' : '');
