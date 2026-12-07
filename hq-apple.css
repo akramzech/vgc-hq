@@ -1,0 +1,277 @@
+/* ===== VGC HQ — Apple-clean light theme (Dis 2026) =====
+   Loaded AFTER gta-theme.css. Layout, data and logic untouched; this file only restyles.
+   Base: white + soft grey. Brand: green (untung, aksi utama) + orange (aksen, pilihan).
+   Label colours (sumber sales, fighter) are set in index.html: orange, blue, violet, rose, teal. */
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --line:rgba(0,0,0,.08); --ink:#1D1D1F; --mute:#6E6E73; --track:#E8E8ED;
+  --green:#1F8A50; --green-2:#1F9D5C; --green-tint:#E8F5EE; --orange:#F07C1F; --orange-tint:#FFF1E4;
+  --g1:var(--green); --g2:var(--green-2); --g3:var(--orange); --neg:#D93B30; --neg-tint:#FDECEA;
+  --grad:linear-gradient(90deg,var(--green-2),var(--green-2));
+  --glass:#FFFFFF; --glass-strong:#FFFFFF; --glass-line:rgba(0,0,0,.06); --glass-blur:none;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.045);
+  --shadow-lift:0 2px 6px rgba(0,0,0,.06),0 14px 34px rgba(0,0,0,.08);
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:var(--sf);
+  color-scheme:light;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:var(--sf);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+body::before,body::after{display:none!important;content:none!important}
+button,input,select{font-family:var(--sf)}
+.num{letter-spacing:-.02em}
+.gt{background:none;color:var(--green);-webkit-text-fill-color:currentColor}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+/* ---------- surfaces: white cards, no borders, soft shadow ---------- */
+.card,.tile,details.info,details.wsec{background:var(--card);border:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card{padding:22px}
+.hero{background:var(--card);border:1px solid var(--glass-line);border-top:1px solid var(--glass-line)}
+button.row{background:var(--card);border:1px solid var(--glass-line);border-radius:18px;box-shadow:var(--shadow)}
+button.row:active{background:#F2F2F5}
+
+/* ---------- small labels: sentence case, calm grey ---------- */
+.k,.sh,.sec h2,.grp,details.info summary,.fres span,.mini span,.brand{text-transform:none;letter-spacing:0;font-weight:600}
+.k,.sh,.sec h2{font-size:13px;color:var(--mute)}
+.mini span{font-size:11.5px}
+.part{font-size:13px;color:var(--mute)}
+.part:before{background:var(--orange)}
+
+/* ---------- header ---------- */
+.hq-head{margin:6px 0 18px}
+.hq-av{width:52px;height:52px;border:0;border-radius:14px;box-shadow:var(--shadow)}
+.hq-name{font:700 22px/1.1 var(--sf);letter-spacing:-.02em;color:var(--ink)}
+.hq-name span{color:var(--orange)}
+.hq-head .brand{color:var(--mute);font-size:12.5px;letter-spacing:0;text-transform:none;margin-top:3px}
+.upd{color:var(--mute)}
+button.refresh{background:var(--green-tint);color:var(--green);border:0;border-radius:999px;min-height:40px;padding:0 18px;font:600 14px var(--sf);letter-spacing:0;text-transform:none;box-shadow:none}
+button.refresh:active{background:#D5EEDF}
+button.refresh[disabled]{opacity:.5}
+
+/* ---------- cover: the illustration stays, framed like a feature card ---------- */
+.hq-cover{border:0;border-radius:24px;box-shadow:var(--shadow-lift);min-height:280px}
+.hq-cover::after{background:linear-gradient(90deg,rgba(18,22,18,.74) 0%,rgba(18,22,18,.5) 38%,rgba(18,22,18,.08) 70%,rgba(18,22,18,0) 100%)}
+.cover-txt .kick{color:#FFB068;font:600 12px var(--sf);letter-spacing:.08em;text-transform:uppercase}
+.cover-txt h1{font:700 clamp(30px,8.4vw,52px)/1.04 var(--sf);letter-spacing:-.03em;text-transform:none;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+.cover-txt h1 span{color:var(--orange)}
+.cover-txt p{color:rgba(255,255,255,.86);font-size:15px}
+
+/* ---------- tabs: iOS segmented control ---------- */
+.tabs{background:rgba(118,118,128,.12);border:0;border-radius:14px;padding:3px;gap:2px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabs button{border:0;border-radius:11px;min-height:48px;color:var(--mute);background:transparent;padding:6px 2px}
+.tabs .tl{font:600 13.5px var(--sf);letter-spacing:0;text-transform:none}
+.tabs .ts{display:none}
+.tabs .ic{width:18px;height:18px}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1),0 3px 8px rgba(0,0,0,.05)}
+.tabs button[aria-selected="true"] .ic{color:var(--green)}
+.tabs button:hover:not([aria-selected="true"]){background:rgba(255,255,255,.5);color:var(--ink)}
+
+/* ---------- banners ---------- */
+.banner{border-radius:16px;font-size:14px;-webkit-backdrop-filter:none;backdrop-filter:none}
+.banner.err{background:var(--neg-tint);border:1px solid #F6C9C4;color:#8E1F17}
+.banner.dev{background:var(--orange-tint);border:1px solid #FAD7B5;color:#8A4510}
+
+/* ---------- date stepper, chips, jump buttons ---------- */
+.datepick,.nb,.fchip,.jumps button,.jump{background:var(--card);border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+.nb{font-size:22px;color:var(--green)}
+.datepick .dl{font-weight:600;font-size:16px}
+.datepick:focus-within{outline:2px solid var(--green)}
+.chip{background:var(--green-tint);color:var(--green);border-radius:999px;font-weight:700;letter-spacing:.02em}
+.jump{border-style:solid;color:var(--green);font-weight:600;box-shadow:none;background:transparent;border-color:rgba(31,138,80,.25)}
+.fchip,.jumps button{border-radius:999px;color:var(--mute);font-weight:600}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- chapter headings: small orange number, quiet title ---------- */
+.chap{margin:30px 4px 12px}
+.chap:first-child,.datenav+.chap,.jump+.chap,.fchips+.chap{margin-top:8px}
+.chap .cn{background:transparent;color:var(--orange);font:700 13px/1 var(--sf);padding:0;letter-spacing:.02em}
+.chap .ct{font:700 21px/1.2 var(--sf);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.chap::after{display:none}
+.chap .cx{font-size:13px;color:var(--mute);font-weight:500}
+@media (max-width:380px){.chap .ct{font-size:19px}}
+
+/* ---------- hero: the one big number ---------- */
+.hero .big{font-weight:700;letter-spacing:-.035em;color:var(--green);-webkit-text-fill-color:var(--green)}
+.hero .big.neg{color:var(--neg);-webkit-text-fill-color:var(--neg)}
+.pair,.target{border-top-color:var(--line)}
+.pair b{font-weight:700;letter-spacing:-.02em}
+.bar,.lbar{background:var(--track);border-radius:99px}
+.bar i,.lbar i,.cbar .bar i{background:var(--green-2);border-radius:99px}
+.lbar i.neg{background:var(--neg)}
+.mission-passed{background:var(--green-tint);border:0;border-radius:16px;color:var(--ink)}
+.mission-passed strong{font:700 24px/1.2 var(--sf);color:var(--green);letter-spacing:-.02em}
+
+/* ---------- 01 sumber sales: open band, colour-coded tiles (break pattern) ---------- */
+.card.src{background:transparent;border:0;box-shadow:none;padding:4px 2px 6px}
+.src .stack{height:14px;border-radius:99px;background:var(--track);gap:2px}
+.src .stack i:first-child{border-radius:99px 0 0 99px}.src .stack i:last-child{border-radius:0 99px 99px 0}
+.src .leg{background:var(--card);border:1px solid var(--glass-line);border-top:4px solid;border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;-webkit-backdrop-filter:none;backdrop-filter:none}
+.src .leg .lv{font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.dot{border-radius:50%}
+.ftitle b{font-weight:700;letter-spacing:-.025em}
+.stack{background:var(--track);border-radius:99px}
+
+/* ---------- money flow (HQ): receipt panel, green in / red out rails ---------- */
+.flow.hq{background:#FBFBFD;border:1.5px dashed rgba(0,0,0,.14);box-shadow:none}
+.fgrp.in{border-color:var(--green-2)}.fgrp.out{border-color:var(--neg)}
+.grp{font-size:12.5px}
+.grp.in,.fl b.in{color:var(--green)}
+.grp.out,.fl b.out{color:var(--neg)}
+.fl{border-top-color:var(--line)}
+.fl b{font-weight:700}
+.fres{background:var(--green-tint);border:0;border-radius:14px}
+.fres span{color:var(--green);font-size:13px}
+.fres b{color:var(--green);font-weight:700;letter-spacing:-.02em}
+.fres b.neg{color:var(--neg)}
+.fres:has(b.neg){background:var(--neg-tint)}
+.fres:has(b.neg) span{color:var(--neg)}
+/* fighter flow: teal top rule */
+.flow.fx{border-top:4px solid #14A39A}
+
+/* ---------- chart ---------- */
+.card.plain{background:var(--card);border:1px solid var(--glass-line);box-shadow:var(--shadow);padding:20px}
+.bar-rect{fill:#A9DCBF;opacity:1}
+.bar-rect.sel{fill:var(--orange);opacity:1}
+.bar-rect.neg{fill:#F3B1AB}
+.bar-rect.neg.sel{fill:var(--neg);stroke:none}
+.avg{stroke:#B0B0B8}.avg-t,.tick{fill:var(--mute)}
+.axis{stroke:var(--line)}
+.link,a.src,details.proof>summary{color:var(--green);text-transform:none;letter-spacing:0;font-weight:600;font-size:14px}
+
+/* ---------- day list: one grouped white list (iOS table) ---------- */
+.rows{background:var(--card);border:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--shadow);padding:0 14px;overflow:hidden}
+.rows button.row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
+.rows button.row:last-child{border-bottom:0}
+.rows button.row:hover,.rows button.row:active{background:rgba(0,0,0,.025)}
+button.row .d{text-transform:none;letter-spacing:-.01em;font-weight:600}
+button.row .p{font-weight:700;letter-spacing:-.02em}
+.kv{border-top-color:var(--line)}.kv b{font-weight:700}
+
+/* ---------- fighter ---------- */
+.card.fcard{border-left:5px solid var(--line)}
+.fav{background:#F5F5F7;color:var(--ink);border-radius:50%;border-width:2px}
+.crank{color:var(--orange);text-transform:none;letter-spacing:0;font-weight:700}
+.cname{font-weight:700;letter-spacing:-.02em}
+.camt,.fbig.inc,.badge.p,.badge.g{color:var(--green)}
+.camt,.fbig{font-weight:700;letter-spacing:-.025em}
+.camt.neg,.fbig.neg{color:var(--neg);-webkit-text-fill-color:var(--neg)}
+.badge{background:#F5F5F7;border:0;border-radius:999px;color:var(--mute);font-weight:600}
+.badge.p,.badge.g{background:var(--green-tint)}
+.rk,.todo li:before{background:var(--orange-tint);color:var(--orange);border:0;border-radius:50%;font-weight:700}
+.lbfoot{border-top-color:var(--line)}
+
+/* ---------- tags, verdicts, inner panels ---------- */
+.tag,.vd{border-radius:999px;font-weight:700;letter-spacing:.02em}
+.tag{background:#F5F5F7;border:0;color:var(--mute)}
+.tag.v{background:var(--ink);color:#fff;border:0}
+.tag.f,.vd.ok{background:var(--green-tint);color:var(--green);border:0}
+.tag.h{background:var(--orange-tint);color:#B5560C;border:0}
+.tag.w,.vd.bad{background:var(--neg-tint);color:var(--neg);border:0}
+.vd{background:#F5F5F7;border:0}
+.mini div,.callout{background:#F5F5F7;border:0;border-radius:12px}
+.mini b{font-weight:700}
+.thumb{background:#F5F5F7;border:0;border-radius:12px}
+.pending{border-color:rgba(0,0,0,.14);border-radius:16px}
+details.wsec .n{background:var(--orange-tint);border:0;color:var(--orange)}
+details.wsec .t{font-weight:700;letter-spacing:-.01em}
+details.info summary{color:var(--ink);font-size:15px}
+.delta.up{color:var(--green)}.delta.dn{color:var(--neg)}
+
+/* ---------- Bayaran FBS ---------- */
+.bayar .bysum div{background:#F5F5F7;border:0;border-radius:14px}
+.bayar .bysum b{font-weight:700}
+.bayar .bysum b.in{color:var(--green)}
+.byrow{border-top-color:var(--line)}
+.byform{background:#FBFBFD;border:1px solid var(--line);border-radius:16px}
+.byform input,.byform select{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px;color:var(--ink);font:500 16px var(--sf)}
+.byform input:focus-visible,.byform select:focus-visible{outline:2px solid var(--green)}
+
+/* ---------- login ---------- */
+.login-media{border-bottom:0}
+.login-media::after{background:linear-gradient(180deg,rgba(245,245,247,0) 55%,rgba(245,245,247,.9) 92%,#F5F5F7 100%)}
+.login-panel .brand{color:var(--orange);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.login-title{font:700 clamp(32px,8.6vw,52px)/1.04 var(--sf);letter-spacing:-.03em;text-transform:none;color:var(--ink)}
+.login-sub{color:var(--mute)}
+.lockcard,.login .lockcard{background:var(--card);border:1px solid var(--glass-line);border-top:1px solid var(--glass-line);border-radius:20px;box-shadow:var(--shadow-lift)}
+.lt{font:700 20px var(--sf);letter-spacing:-.01em;color:var(--ink)}
+.lockcard input{background:#F5F5F7;border:1px solid transparent;border-radius:14px;color:var(--ink)}
+.lockcard input:focus{outline:2px solid var(--green);outline-offset:1px;background:#fff}
+button.unlock{background:var(--green);color:#fff;border:0;border-radius:14px;font:600 16px var(--sf);letter-spacing:0;text-transform:none;box-shadow:0 6px 16px rgba(31,138,80,.25)}
+button.unlock:active{background:#187142}
+.lockerr{color:var(--neg)}
+footer,.foot-link{color:var(--mute);text-transform:none;letter-spacing:0;font-weight:500}
+footer .gt{color:var(--green)}
+@media (min-width:960px){
+  .login{border:0;border-radius:28px;box-shadow:var(--shadow-lift);background:#fff}
+  .login-media::after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.96) 34%,rgba(255,255,255,.4) 60%,rgba(255,255,255,0) 78%)}
+  .login .lockcard{background:#fff}
+}
+
+/* ---------- iPad / desktop ---------- */
+@media (min-width:768px){
+  .hq-cover{min-height:300px}
+  .hero .big{font-size:48px}
+}
+@media (min-width:960px){
+  .tabs button{min-height:46px}
+}
+@media (min-width:1180px){
+  body:not(.locked) .tabs{background:#fff;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:24px 10px}
+  body:not(.locked) .tabs button{min-height:70px;border-radius:14px;color:var(--mute)}
+  body:not(.locked) .tabs button[aria-selected="true"]{background:var(--green-tint);color:var(--green);box-shadow:none}
+  body:not(.locked) .tabs .ts{display:none}
+  body:not(.locked) .tabs .ic{width:22px;height:22px}
+  .hero .big{font-size:56px}
+}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .card,.tile,details.info,details.wsec,.datepick,.nb,.fchip,.jumps button,.jump,.src .leg,.hero{background:#fff}
+  .tabs{background:rgba(118,118,128,.12)}.flow.hq{background:#FBFBFD}
+}
+@media (prefers-reduced-transparency:reduce){
+  .card,.tile,details.info,details.wsec,.datepick,.nb,.fchip,.jumps button,.jump,.src .leg{background:#fff}
+  .tabs{background:#E9E9EE}
+}
+
+/* ---------- label colour as a soft tint (sumber sales tiles, fighter cards) ---------- */
+.src .leg{border:0;background:#fff;box-shadow:var(--shadow)}
+@supports (background:color-mix(in srgb,red 10%,white)){
+  .src .leg{background:color-mix(in srgb,var(--c,#8E8E93) 9%,#fff)}
+  .src .leg>span:nth-child(2){color:color-mix(in srgb,var(--c,#6E6E73) 72%,#000);font-weight:600}
+}
+.card.fcard{position:relative;overflow:hidden;border-left:1px solid var(--glass-line)}
+.card.fcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--line))}
+@media (max-width:767px){.cover-txt{max-width:56%}.cover-txt p{font-size:14px}}
+.flow.fx{position:relative;overflow:hidden;border-top:1px solid var(--glass-line)}
+.flow.fx::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#14A39A}
+
+/* ---------- Total profit HQ: green bank card (deep red when it's a loss) ---------- */
+.card.hero.bankcard{position:relative;overflow:hidden;isolation:isolate;color:#fff;border:0;border-radius:24px;padding:22px 24px 20px;
+  background:linear-gradient(140deg,#23885A 0%,#17693F 55%,#11542F 100%);
+  box-shadow:0 2px 6px rgba(17,84,47,.18),0 18px 40px rgba(17,84,47,.22)}
+.bankcard::before,.bankcard::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.bankcard::before{width:300px;height:300px;right:-110px;top:-120px;background:rgba(255,255,255,.07)}
+.bankcard::after{width:360px;height:360px;right:-170px;bottom:-230px;background:rgba(255,255,255,.06)}
+.card.hero.bankcard.neg{background:linear-gradient(140deg,#8A2A24 0%,#6E1F1C 60%,#5A1817 100%);box-shadow:0 2px 6px rgba(90,24,23,.18),0 18px 40px rgba(90,24,23,.22)}
+.bc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.bc-logo{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#11542F;border-radius:10px;padding:7px 12px 7px 8px;font:700 15px/1 var(--sf);letter-spacing:-.01em;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bc-logo img{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.bc-logo i{font-style:normal;color:var(--orange)}
+.bankcard.neg .bc-logo{color:#6E1F1C}
+.bc-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.16)}
+.bc-ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bankcard .k{color:rgba(255,255,255,.78)}
+.bankcard .part{color:rgba(255,255,255,.72)}
+.bankcard .part:before{background:#FFB068}
+.bankcard .big,.bankcard .big.neg,.bankcard .big.gt{color:#fff;-webkit-text-fill-color:#fff;background:none;margin:6px 0 4px}
+.bankcard .pair{border-top-color:rgba(255,255,255,.2)}
+.bankcard .pair b,.bankcard b.stat{color:#fff}
+.bankcard .meta,.bankcard .tmeta{color:rgba(255,255,255,.72)}
+.bankcard .bar{background:rgba(255,255,255,.2)}
+.bankcard .bar i,.bankcard .cbar .bar i{background:#FFB068}
+.bankcard .target{border-top-color:rgba(255,255,255,.2)}
+.bankcard .mission-passed{background:rgba(255,255,255,.14);color:#fff}
+.bankcard .mission-passed strong{color:#fff}
+.bc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:2px}
+.bc-bank{font:600 11.5px/1.3 var(--sf);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.bc-no{font:500 17px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.22em;color:rgba(255,255,255,.92)}
+@media (max-width:380px){.card.hero.bankcard{padding:18px}.bc-no{font-size:15px}}
+.bc-logo i{margin-left:-8px}

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Income</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#101311">
+<meta name="theme-color" content="#F5F5F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Income">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/akram-kl-180.png">
@@ -266,6 +266,7 @@ details.proof>summary::-webkit-details-marker{display:none}
 .fbig.neg,.li b.neg,.mini b.neg{color:var(--neg);background:none;-webkit-text-fill-color:var(--neg)}
 </style>
 <link rel="stylesheet" href="gta-theme.css?v=gta-hybrid-5">
+<link rel="stylesheet" href="hq-apple.css?v=apple-2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -326,6 +327,10 @@ const LIVE = !SAMPLE;
 
 /* ================= format ================= */
 const AVATAR_IMG = '';   // potret kini di header (assets/icons/akram-gta-192.png)
+/* kad bank hijau untuk Total profit HQ (merah gelap bila rugi) */
+const BC_TOP = '<div class="bc-top"><span class="bc-logo"><img src="assets/icons/akram-gta-48.png" width="22" height="22" alt="">VGC HQ<i>.</i></span>'
+  + '<span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-5 9 5M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg></span></div>';
+const bcFoot = no => '<div class="bc-foot"><span class="bc-bank">VGC HQ · Income Product Digital</span><span class="bc-no num">' + esc(no) + '</span></div>';
 const esc  = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt2 = n => Math.abs(n).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const RM   = n => n == null ? '—' : ((n < 0 && Math.abs(n) >= 0.005) ? '-' : '') + 'RM' + fmt2(n);
@@ -399,11 +404,11 @@ const INFO = '<details class="info"><summary>Maksud angka</summary><div class="b
 
 /* ---------- sumber sales & aliran duit ---------- */
 const SRC = [
-  ['sales_ads', 'order_ads', 'Iklan HQ', '#F4CF50'],
-  ['sales_affiliate', 'order_affiliate', 'Affiliate', '#8FB8DE'],
-  ['sales_threads', 'order_threads', 'Threads', '#C9A0DC'],
-  ['sales_lto', 'order_lto', 'LTO', '#E0A458'],
-  ['sales_fighter', 'order_fighter', 'Fighter', '#7FC8B8'],
+  ['sales_ads', 'order_ads', 'Iklan HQ', '#F07C1F'],
+  ['sales_affiliate', 'order_affiliate', 'Affiliate', '#3D7FD6'],
+  ['sales_threads', 'order_threads', 'Threads', '#8A63D2'],
+  ['sales_lto', 'order_lto', 'LTO', '#E0567A'],
+  ['sales_fighter', 'order_fighter', 'Fighter', '#14A39A'],
 ];
 const hasSrc = o => !!o && o.sales_ads !== undefined;
 // Tajuk bab bernombor untuk pecahkan corak bila scroll.
@@ -417,7 +422,7 @@ function sourceCard(o, label){
   return '<section class="card src"><div class="k">Sales datang dari mana · ' + esc(label) + '</div>'
     + '<div class="ftitle" style="margin-top:6px"><b class="num">' + RM(tot) + '</b><span class="fsum">' + INT(items.reduce((a, x) => a + x.ord, 0)) + ' order</span></div>'
     + '<div class="stack">' + items.map(x => '<i style="width:' + (x.v / tot * 100).toFixed(2) + '%;background:' + x.c + '"></i>').join('') + '</div>'
-    + '<div class="legs">' + items.map(x => '<div class="leg" style="border-top-color:' + x.c + '"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM0(x.v) + '</span>'
+    + '<div class="legs">' + items.map(x => '<div class="leg" style="border-top-color:' + x.c + ';--c:' + x.c + '"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM0(x.v) + '</span>'
       + '<span class="ls">' + Math.round(x.v / tot * 100) + '% · ' + INT(x.ord) + ' order</span></div>').join('') + '</div>'
     + '</section>';
 }
@@ -425,9 +430,9 @@ function sourceCard(o, label){
 function flowCard(title, ins, outs, resLabel, res, extra, cls){
   const tin = ins.reduce((a, x) => a + (x[1] || 0), 0), tout = outs.reduce((a, x) => a + (x[1] || 0), 0);
   const base = Math.max(tin, tout) || 1;
-  const outCols = ['#FF897A', '#E0A458', '#C9A0DC'];
+  const outCols = ['#EF6A5E', '#F4A340', '#A58BDB'];
   let bar = outs.map((x, i) => (x[1] > 0 ? '<i style="width:' + (x[1] / base * 100).toFixed(2) + '%;background:' + outCols[i % 3] + '"></i>' : '')).join('');
-  if (tin > tout) bar += '<i style="width:' + ((tin - tout) / base * 100).toFixed(2) + '%;background:#A1D481"></i>';
+  if (tin > tout) bar += '<i style="width:' + ((tin - tout) / base * 100).toFixed(2) + '%;background:#1F9D5C"></i>';
   const per100 = tin <= 0 ? '' : tin >= tout
     ? 'Setiap RM100 masuk: ' + outs.map(x => 'RM' + Math.round((x[1] || 0) / tin * 100) + ' ' + x[3]).join(', ') + ', untung RM' + Math.round((tin - tout) / tin * 100) + '.'
     : 'Kos lebih besar daripada duit masuk: rugi ' + RM0(tout - tin) + '.';
@@ -557,13 +562,13 @@ function viewHarian(){
 
   h += chap('01', 'Ringkasan hari') + '<div class="g2 top">' + sourceCard(r, labelShort(r.tarikh));
 
-  h += '<section class="card hero">'
+  h += '<section class="card hero bankcard' + (r.total_profit_hq != null && r.total_profit_hq <= -0.005 ? ' neg' : '') + '">' + BC_TOP
      + '<div class="herohead"><div><div class="k">Total profit HQ</div>' + (partial ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
      + '<div class="big num ' + (r.total_profit_hq != null && r.total_profit_hq <= -0.005 ? 'neg' : 'gt') + '">' + RM(r.total_profit_hq) + '</div>'
      + '<div class="pair">'
      +   '<div><div class="k">Sales gabungan</div><b class="num">' + RM(r.sales_gabungan) + '</b></div>'
      +   '<div><div class="k">Status harian</div><b class="stat">' + esc(r.status_harian || '—') + '</b></div>'
-     + '</div></section></div>';
+     + '</div>' + bcFoot(r.tarikh.split('-').reverse().join(' ')) + '</section></div>';
 
   h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(r);
   const fx = fighterDayList(r.tarikh);
@@ -585,7 +590,7 @@ function fighterDayList(date){
     + missing.map(n => '<div class="li"><div class="rowh"><span>' + esc(n) + '</span><span class="vd mute">Belum isi</span></div><div class="sub">Tiada data fighter untuk hari ini.</div></div>').join('')
     + '</div><p class="note">' + fd.length + ' daripada ' + names.length + ' fighter dah isi. Untung = sales − ads, dibahagi 60% HQ dan 40% fighter.</p>';
 }
-const F_COLORS = ['#F4CF50','#8FB8DE','#C9A0DC','#E0A458','#7FC8B8','#B1BAAA'];
+const F_COLORS = ['#F07C1F','#3D7FD6','#8A63D2','#14A39A','#E0567A','#8E8E93'];
 const initials = n => String(n).trim().slice(0,2).toUpperCase();
 const fColor = n => F_COLORS[Math.max(0, fNames().indexOf(n)) % F_COLORS.length];
 const fAv = (n, size) => '<span class="fav" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size*0.34) + 'px;border-color:' + fColor(n) + '">' + esc(initials(n)) + '</span>';
@@ -671,7 +676,7 @@ function viewFighter(){
     const line = x.share >= 0
       ? x.name + ' bawa balik ' + RM0(x.share) + ' ' + P.text + (x.days > 1 ? ', purata ' + RM0(avg) + ' sehari' : '') + '.'
       : x.name + ' rugi ' + RM0(-x.share) + ' ' + P.text + (x.roas != null ? ', ROAS ' + ROAS(x.roas) + '.' : '.');
-    h += '<section class="card fcard" style="border-left-color:' + fColor(x.name) + '">'
+    h += '<section class="card fcard" style="border-left-color:' + fColor(x.name) + ';--c:' + fColor(x.name) + '">'
        + '<div class="rowh"><span class="fhead">' + fAv(x.name, 36) + '<span class="fname">' + esc(x.name) + '</span></span>' + fStatus(x.roas) + '</div>'
        + '<div class="k" style="margin-top:14px">Income fighter 40%</div>'
        + '<span class="fbig num ' + (x.share < 0 ? 'neg' : 'inc') + '">' + RM(x.share) + '</span>'
@@ -699,7 +704,7 @@ function chartSVG(rows, selDate){
   const y = v => padT + (max - v) / span * plotH;
   const bw = (W - padL - padR) / Math.max(n,1), zero = y(0);
   let o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Total profit HQ harian">'
-        + '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A1D481"/><stop offset="1" stop-color="#6F9A57"/></linearGradient></defs>'
+        + '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DBE7A"/><stop offset="1" stop-color="#1F8A50"/></linearGradient></defs>'
         + '<line class="axis" x1="' + padL + '" x2="' + (W-padR) + '" y1="' + zero + '" y2="' + zero + '"/>';
   rows.forEach((r,i) => {
     const bx = padL + i*bw + bw*0.14, w = bw*0.72, v = r.total_profit_hq;
@@ -779,7 +784,7 @@ function viewBulanan(){
   if (recs.some(hasSrc)) SRC.forEach(x => { M[x[0]] = T(x[0]) || 0; M[x[1]] = T(x[1]) || 0; });
   h += chap('01', 'Ringkasan bulan') + '<div class="g2 top">' + sourceCard(M, monthLabel(S.month));
 
-  h += '<section class="card hero">'
+  h += '<section class="card hero bankcard' + (tp != null && tp <= -0.005 ? ' neg' : '') + '">' + BC_TOP
      + '<div class="herohead"><div><div class="k">Total profit HQ · ' + esc(monthLabel(S.month)) + '</div>' + (partialAny && recs.length ? '<span class="part">Setakat rekod tersedia</span>' : '') + '</div>' + AVATAR_IMG + '</div>'
      + '<div class="big num ' + (tp != null && tp <= -0.005 ? 'neg' : 'gt') + '">' + RM(tp) + '</div>'
      + '<div class="pair">'
@@ -790,7 +795,7 @@ function viewBulanan(){
      + '<div class="cbar"><div class="bar"><i style="width:' + (rows.length ? (lengkap / rows.length * 100).toFixed(1) : 0) + '%"></i></div>'
      + '<div class="tmeta"><span>Kelengkapan rekod HQ</span><span class="num">' + lengkap + ' / ' + rows.length + ' hari</span></div></div>'
      + targetBlock(S.month, tp, recs, rows)
-     + '</section></div>';
+     + bcFoot((S.month || '').split('-').reverse().join(' ')) + '</section></div>';
 
   h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(M) + fighterFlow(M, '') + '</div>';
 
