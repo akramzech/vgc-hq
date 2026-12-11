@@ -426,6 +426,25 @@ function sourceCard(o, label){
       + '<span class="ls">' + Math.round(x.v / tot * 100) + '% · ' + INT(x.ord) + ' order</span></div>').join('') + '</div>'
     + '</section>';
 }
+// Ad spend = iklan HQ + iklan fighter. ROAS = sales daripada iklan ÷ ad spend; CPP = ad spend ÷ order daripada iklan.
+const adTot = o => (o.ads_hq || 0) + (o.ads_fighter || 0);
+const div = (a, b) => (b > 0 && a != null) ? a / b : null;
+const hqRoas = o => o.ads_hq ? (hasSrc(o) ? div(o.sales_ads || 0, o.ads_hq) : o.roas_hq_ads) : null;
+const hqCpp = o => o.ads_hq ? div(o.ads_hq, hasSrc(o) ? (o.order_ads || 0) : (o.order_hq || 0)) : null;
+const allRoas = o => hasSrc(o) && adTot(o) ? div((o.sales_ads || 0) + (o.sales_fighter || 0), adTot(o)) : hqRoas(o);
+function adSpendCard(o, label){
+  const tot = adTot(o);
+  const items = [{ n: 'Iklan HQ', c: '#F07C1F', v: o.ads_hq || 0, roas: hqRoas(o), cpp: hqCpp(o) }];
+  if (o.ads_fighter !== undefined) items.push({ n: 'Iklan fighter', c: '#14A39A', v: o.ads_fighter || 0, roas: o.ads_fighter ? div(o.sales_fighter || 0, o.ads_fighter) : null, cpp: o.ads_fighter ? div(o.ads_fighter, o.order_fighter || 0) : null });
+  const bar = tot > 0 ? items.filter(x => x.v > 0).map(x => '<i style="width:' + (x.v / tot * 100).toFixed(2) + '%;background:' + x.c + '"></i>').join('') : '';
+  return '<section class="card src adsp"><div class="k">Ad spend · ' + esc(label) + '</div>'
+    + '<div class="ftitle" style="margin-top:6px"><b class="num">' + RM(tot) + '</b><span class="fsum">ROAS gabungan ' + ROAS(allRoas(o)) + '</span></div>'
+    + (bar ? '<div class="stack">' + bar + '</div>' : '')
+    + '<div class="legs">' + items.map(x => '<div class="leg" style="border-top-color:' + x.c + ';--c:' + x.c + '"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM(x.v) + '</span>'
+      + '<span class="ls">ROAS ' + ROAS(x.roas) + ' · CPP ' + (x.cpp == null ? '—' : RM(x.cpp)) + '</span></div>').join('') + '</div>'
+    + '<p class="note">ROAS = sales daripada iklan ÷ ad spend. CPP = ad spend ÷ order daripada iklan. Iklan HQ dikira dengan sales &amp; order iklan HQ sahaja (bukan affiliate, Threads atau LTO).</p>'
+    + '</section>';
+}
 // Bar: setiap RM yang masuk dipecah kepada kos (merah/oren) dan baki untung (hijau).
 function flowCard(title, ins, outs, resLabel, res, extra, cls){
   const tin = ins.reduce((a, x) => a + (x[1] || 0), 0), tout = outs.reduce((a, x) => a + (x[1] || 0), 0);
@@ -567,10 +586,13 @@ function viewHarian(){
      + '<div class="big num ' + (r.total_profit_hq != null && r.total_profit_hq <= -0.005 ? 'neg' : 'gt') + '">' + RM(r.total_profit_hq) + '</div>'
      + '<div class="pair">'
      +   '<div><div class="k">Sales gabungan</div><b class="num">' + RM(r.sales_gabungan) + '</b></div>'
+     +   '<div><div class="k">Ad spend</div><b class="num">' + RM(adTot(r)) + '</b></div>'
      +   '<div><div class="k">Status harian</div><b class="stat">' + esc(r.status_harian || '—') + '</b></div>'
+     +   '<div><div class="k">ROAS gabungan</div><b class="num">' + ROAS(allRoas(r)) + '</b></div>'
      + '</div>' + bcFoot(r.tarikh.split('-').reverse().join(' ')) + '</section></div>';
 
-  h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(r);
+  h += chap('02', 'Ad spend') + adSpendCard(r, labelShort(r.tarikh));
+  h += chap('03', 'Aliran duit') + '<div class="g2">' + hqFlow(r);
   const fx = fighterDayList(r.tarikh);
   h += (fighterFlow(r, fx) || ('<section class="card"><h3 class="sh">Fighter</h3>' + fx + '</section>')) + '</div>';
 
@@ -781,6 +803,7 @@ function viewBulanan(){
 
   const M = {};
   ['sales_hq','ads_hq','komisen','profit_hq_personal','order_hq','sales_fighter','order_fighter','profit_fighter_60','ads_fighter','bahagian_fighter'].forEach(k => M[k] = T(k) || 0);
+  M.roas_hq_ads = M.ads_hq ? div(M.sales_hq, M.ads_hq) : null;
   if (recs.some(hasSrc)) SRC.forEach(x => { M[x[0]] = T(x[0]) || 0; M[x[1]] = T(x[1]) || 0; });
   h += chap('01', 'Ringkasan bulan') + '<div class="g2 top">' + sourceCard(M, monthLabel(S.month));
 
@@ -789,7 +812,9 @@ function viewBulanan(){
      + '<div class="big num ' + (tp != null && tp <= -0.005 ? 'neg' : 'gt') + '">' + RM(tp) + '</div>'
      + '<div class="pair">'
      +   '<div><div class="k">Sales gabungan</div><b class="num">' + RM(T('sales_gabungan')) + '</b></div>'
+     +   '<div><div class="k">Ad spend</div><b class="num">' + RM(adTot(M)) + '</b></div>'
      +   '<div><div class="k">Hari HQ lengkap</div><b class="num">' + lengkap + ' hari</b></div>'
+     +   '<div><div class="k">ROAS gabungan</div><b class="num">' + ROAS(allRoas(M)) + '</b></div>'
      + '</div>'
      + '<div class="meta">' + recs.length + ' daripada ' + rows.length + ' hari berekod</div>'
      + '<div class="cbar"><div class="bar"><i style="width:' + (rows.length ? (lengkap / rows.length * 100).toFixed(1) : 0) + '%"></i></div>'
@@ -797,15 +822,16 @@ function viewBulanan(){
      + targetBlock(S.month, tp, recs, rows)
      + bcFoot((S.month || '').split('-').reverse().join(' ')) + '</section></div>';
 
-  h += chap('02', 'Aliran duit') + '<div class="g2">' + hqFlow(M) + fighterFlow(M, '') + '</div>';
+  h += chap('02', 'Ad spend') + adSpendCard(M, monthLabel(S.month));
+  h += chap('03', 'Aliran duit') + '<div class="g2">' + hqFlow(M) + fighterFlow(M, '') + '</div>';
 
-  h += chap('03', 'Trend harian') + '<section class="card plain" id="chartCard">' + chartBlock() + '</section>';
+  h += chap('04', 'Trend harian') + '<section class="card plain" id="chartCard">' + chartBlock() + '</section>';
 
-  h += chap('04', 'Senarai hari', recs.length + ' hari') + '<div class="rows">';
+  h += chap('05', 'Senarai hari', recs.length + ' hari') + '<div class="rows">';
   if (!recs.length) h += '<div class="empty">Belum ada rekod bulan ini.</div>';
   recs.slice().reverse().forEach(r => {
     h += '<button class="row" type="button" data-act="open" data-date="' + r.tarikh + '">'
-       + '<div><div class="d">' + esc(labelShort(r.tarikh)) + '</div><div class="s">' + esc(r.status_harian || '—') + '</div></div>'
+       + '<div><div class="d">' + esc(labelShort(r.tarikh)) + '</div><div class="s">Ad spend ' + RM(adTot(r)) + ' · ' + esc(r.status_harian || '—') + '</div></div>'
        + '<div class="p num' + neg(r.total_profit_hq) + '">' + RM(r.total_profit_hq) + '<i>›</i></div></button>';
   });
   h += '</div>';
