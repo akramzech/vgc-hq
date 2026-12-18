@@ -394,8 +394,8 @@ const kv = (label, value, cls) => '<div class="kv"><span>' + esc(label) + '</spa
 const tile = (label, value, cls) => '<div class="tile"><div class="k">' + esc(label) + '</div><b class="num' + (cls||'') + '">' + value + '</b></div>';
 
 const INFO = '<details class="info"><summary>Maksud angka</summary><div class="body">'
- + '<p><b>Sales HQ</b> ialah sales BCL untuk HQ Ads/direct, affiliate, Threads dan LTO. <b>Order HQ</b> ialah jumlah order empat saluran itu. <b>Ads HQ</b> ialah belanja iklan HQ, dan <b>Komisen</b> ialah komisen affiliate HQ.</p>'
- + '<p><b>Profit HQ personal</b> ialah profit empat saluran HQ selepas ads HQ dan komisen affiliate. Caj gateway, refund dan kos lain belum ditolak.</p>'
+ + '<p><b>Sales HQ</b> ialah sales BCL untuk HQ Ads/direct, affiliate, Threads, LTO dan Tiktok Bio. <b>Order HQ</b> ialah jumlah order lima saluran itu. <b>Ads HQ</b> ialah belanja iklan HQ, dan <b>Komisen</b> ialah komisen affiliate HQ.</p>'
+ + '<p><b>Profit HQ personal</b> ialah profit lima saluran HQ selepas ads HQ dan komisen affiliate. Caj gateway, refund dan kos lain belum ditolak.</p>'
  + '<p><b>Fighter</b> ialah jumlah semua fighter dalam Tetapan. Untung setiap fighter = sales − ads, dibahagi <b>60% HQ</b> dan <b>40% fighter</b> (rugi pun dibahagi sama).</p>'
  + '<p><b>Total profit HQ</b> = profit HQ personal + bahagian HQ daripada fighter. <b>Sales gabungan</b> = sales HQ + sales fighter. Kedua-dua diambil terus daripada sheet.</p>'
  + '<p><b>ROAS HQ Ads</b> = sales HQ Ads/direct sahaja ÷ ads HQ. ROAS bulanan tidak dipaparkan sebab feed tiada lajur sales direct berasingan.</p>'
@@ -408,6 +408,7 @@ const SRC = [
   ['sales_affiliate', 'order_affiliate', 'Affiliate', '#3D7FD6'],
   ['sales_threads', 'order_threads', 'Threads', '#8A63D2'],
   ['sales_lto', 'order_lto', 'LTO', '#E0567A'],
+  ['sales_tiktok', 'order_tiktok', 'Tiktok Bio', '#25262B'],
   ['sales_fighter', 'order_fighter', 'Fighter', '#14A39A'],
 ];
 const hasSrc = o => !!o && o.sales_ads !== undefined;
@@ -442,7 +443,7 @@ function adSpendCard(o, label){
     + (bar ? '<div class="stack">' + bar + '</div>' : '')
     + '<div class="legs">' + items.map(x => '<div class="leg" style="border-top-color:' + x.c + ';--c:' + x.c + '"><span class="dot" style="background:' + x.c + '"></span><span>' + esc(x.n) + '</span><span class="lv num">' + RM(x.v) + '</span>'
       + '<span class="ls">ROAS ' + ROAS(x.roas) + ' · CPP ' + (x.cpp == null ? '—' : RM(x.cpp)) + '</span></div>').join('') + '</div>'
-    + '<p class="note">ROAS = sales daripada iklan ÷ ad spend. CPP = ad spend ÷ order daripada iklan. Iklan HQ dikira dengan sales &amp; order iklan HQ sahaja (bukan affiliate, Threads atau LTO).</p>'
+    + '<p class="note">ROAS = sales daripada iklan ÷ ad spend. CPP = ad spend ÷ order daripada iklan. Iklan HQ dikira dengan sales &amp; order iklan HQ sahaja (bukan affiliate, Threads, LTO atau Tiktok Bio).</p>'
     + '</section>';
 }
 // Bar: setiap RM yang masuk dipecah kepada kos (merah/oren) dan baki untung (hijau).
@@ -464,7 +465,7 @@ function flowCard(title, ins, outs, resLabel, res, extra, cls){
 }
 function hqFlow(o){
   let ins = hasSrc(o)
-    ? [['Iklan HQ', o.sales_ads], ['Affiliate', o.sales_affiliate], ['Threads', o.sales_threads], ['LTO', o.sales_lto]].filter(x => x[1])
+    ? [['Iklan HQ', o.sales_ads], ['Affiliate', o.sales_affiliate], ['Threads', o.sales_threads], ['LTO', o.sales_lto], ['Tiktok Bio', o.sales_tiktok]].filter(x => x[1])
     : [['Sales HQ', o.sales_hq]];
   if (!ins.length) ins = [['Sales HQ', 0]];
   const roas = o.ads_hq ? (hasSrc(o) ? (o.sales_ads || 0) / o.ads_hq : o.roas_hq_ads) : null;
